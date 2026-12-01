@@ -13,6 +13,7 @@
       PUID = "1000";
       PGID = "1000";
       TZ = "Europe/Paris";
+      ARIA2RPCPORT = "443"; 
     };
 
     environmentFiles = [
