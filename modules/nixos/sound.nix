@@ -11,7 +11,6 @@
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true; # Enables PulseAudio compatibility
-    jack.enable = true;  # For music production tools
   };
 
 

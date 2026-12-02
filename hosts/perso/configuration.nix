@@ -1,4 +1,4 @@
-{ pkgs, config, inputs, ... }:
+{ pkgs, config, lib, inputs, ... }:
 
 {
   imports = [
@@ -149,11 +149,10 @@
   # Wifi
   # Tell NixOS to permit unfree packages and specific insecure dependencies
   nixpkgs.config = {
-    allowUnfree = true; 
-    permittedInsecurePackages = [
-      "electron-39.8.10"
-      "broadcom-sta-6.30.223.271-59-6.18.39"
-    ];
+    allowUnfree = true;
+    allowInsecurePredicate = pkg:
+      lib.hasPrefix "broadcom-sta-" pkg.name
+      || builtins.elem pkg.name [ "electron-39.8.10" ]; # update/remove if bumped
   };
 
   boot.extraModulePackages =[ config.boot.kernelPackages.broadcom_sta ];

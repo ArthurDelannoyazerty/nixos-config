@@ -174,7 +174,6 @@ NIXCONF
     cat > "$out/etc/devcontainer/atuin.toml" <<'ATUIN'
 auto_sync = false
 update_check = false
-sync_address = ""
 style = "auto"
 inline_height = 16
 show_preview = true
