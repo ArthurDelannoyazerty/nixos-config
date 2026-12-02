@@ -400,11 +400,6 @@ in
       force = true;
     };
 
-    "waybar/style.css" = {
-      source = link "waybar/style.css";
-      force = true;
-    };
-
     # Wlogout
     "wlogout/layout" = {
       source = link "wlogout/layout";

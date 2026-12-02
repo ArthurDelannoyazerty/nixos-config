@@ -36,8 +36,21 @@
         };
       };
 
+      slurpFixOverlay = _final: prev: {
+        slurp = prev.slurp.overrideAttrs (_old: {
+          version = "unstable";
+          src = prev.fetchFromGitHub {
+            owner = "emersion";
+            repo = "slurp";
+            rev = "a3998d3ec79fbd85b81911f43010466b032ed0d9";
+            hash = "sha256-9f5Y4D8zB42cUdqilfHkkmZW6yTCaDosCjABLnp/EFI=";
+          };
+        });
+      };
+
       commonOverlays = [
         unstableOverlay
+        slurpFixOverlay
       ];
 
       # Same package set used by standalone flake packages.
