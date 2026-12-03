@@ -151,8 +151,7 @@
   nixpkgs.config = {
     allowUnfree = true;
     allowInsecurePredicate = pkg:
-      lib.hasPrefix "broadcom-sta-" pkg.name
-      || builtins.elem pkg.name [ "electron-39.8.10" ]; # update/remove if bumped
+      lib.hasPrefix "broadcom-sta-" pkg.name ;
   };
 
   boot.extraModulePackages =[ config.boot.kernelPackages.broadcom_sta ];

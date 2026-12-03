@@ -87,7 +87,7 @@ in
       socat
 
       # Applications
-      obsidian
+      unstable.obsidian
       tailscale
       onlyoffice-desktopeditors
       kdePackages.kdenlive
