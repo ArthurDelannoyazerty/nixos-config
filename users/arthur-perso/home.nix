@@ -203,6 +203,34 @@ in
     mutableExtensionsDir = true;
   };
 
+  /* ----------------------------------- Git ---------------------------------- */
+  # rm ~/.gitconfig ~/.git-credentials
+  # gh auth login 
+
+
+  programs.git = {
+    enable = true;
+    lfs.enable = true;
+    settings = {
+      user = {
+        name = "Arthur Delannoy";
+        email = "ah.delannoy@gmail.com";
+      };
+      safe.directory = [
+        "/etc/nixos"
+        "/home/arthur/nixos-config"
+      ];
+    };
+  };
+
+  programs.gh = {
+    enable = true;
+    gitCredentialHelper.enable = true; 
+    settings = {
+      git_protocol = "https";
+    };
+  };
+
 
   /* --------------------------------- Desktop -------------------------------- */
   home.pointerCursor = {
