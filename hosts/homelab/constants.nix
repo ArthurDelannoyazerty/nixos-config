@@ -440,7 +440,7 @@ rec {
     whats-up-docker = {
       port = 3005;
       subdomain = "wud";
-      version = "9.5.0";
+      version = "9.10.1";
       containerName = "whats-up-docker";
     };
 
