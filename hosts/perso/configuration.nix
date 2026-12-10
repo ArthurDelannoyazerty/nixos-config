@@ -14,6 +14,7 @@
     ../../modules/hyprland
     ../../modules/gaming
     ../../modules/gaming/minecraft.nix
+    ../../modules/random/antares.nix
 
     # users
     ../../users/arthur-perso/default.nix
