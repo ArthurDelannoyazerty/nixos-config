@@ -25,11 +25,12 @@ let
     version = "master";
     format = "pyproject";
 
+    # nix run nixpkgs#nix-prefetch-github -- ActivityWatch aw-watcher-input --rev master
     src = pkgs.fetchFromGitHub {
       owner = "ActivityWatch";
       repo = "aw-watcher-input";
-      rev = "master";
-      hash = "sha256-T7RIzrv+WzA5gEUlU/0dR1Fl0b8zH8q/q80WMBIosPM=";
+      rev = "58c440321c228bb5c62b27cd8e87adb603df651d";
+      hash = "sha256-grnhEOyhSSxp6RPnaEpM4Ycclyhjc5ZTAd7NYwnUhMM=";
     };
 
     nativeBuildInputs = [pkgs.python3Packages.poetry-core];
@@ -86,7 +87,7 @@ in
       socat
 
       # Applications
-      obsidian
+      unstable.obsidian
       tailscale
       onlyoffice-desktopeditors
       kdePackages.kdenlive
@@ -166,7 +167,6 @@ in
     settings = {
       auto_sync = false;
       update_check = false;
-      sync_address = "";
       style = "compact";
       inline_height = 10;
       show_preview = true;
@@ -203,9 +203,38 @@ in
     mutableExtensionsDir = true;
   };
 
+  /* ----------------------------------- Git ---------------------------------- */
+  # rm ~/.gitconfig ~/.git-credentials
+  # gh auth login 
+
+
+  programs.git = {
+    enable = true;
+    lfs.enable = true;
+    settings = {
+      user = {
+        name = "Arthur Delannoy";
+        email = "ah.delannoy@gmail.com";
+      };
+      safe.directory = [
+        "/etc/nixos"
+        "/home/arthur/nixos-config"
+      ];
+    };
+  };
+
+  programs.gh = {
+    enable = true;
+    gitCredentialHelper.enable = true; 
+    settings = {
+      git_protocol = "https";
+    };
+  };
+
 
   /* --------------------------------- Desktop -------------------------------- */
   home.pointerCursor = {
+    enable = true; 
     gtk.enable = true;
     x11.enable = true;
 
@@ -357,8 +386,8 @@ in
     };
 
     # Hyprland
-    "hypr/hyprland.conf" = {
-      source = link "hyprland/hyprland.conf";
+    "hypr/hyprland.lua" = {
+      source = link "hyprland/hyprland.lua";
       force = true;
     };
 
@@ -396,11 +425,6 @@ in
     # Waybar
     "waybar/config.jsonc" = {
       source = link "waybar/config.jsonc";
-      force = true;
-    };
-
-    "waybar/style.css" = {
-      source = link "waybar/style.css";
       force = true;
     };
 

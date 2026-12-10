@@ -2,11 +2,11 @@
   description = "My NixOS Configuration";
 
   inputs = {
-    nixpkgs.url          = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url          = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -36,8 +36,21 @@
         };
       };
 
+      slurpFixOverlay = _final: prev: {
+        slurp = prev.slurp.overrideAttrs (_old: {
+          version = "unstable";
+          src = prev.fetchFromGitHub {
+            owner = "emersion";
+            repo = "slurp";
+            rev = "a3998d3ec79fbd85b81911f43010466b032ed0d9";
+            hash = "sha256-9f5Y4D8zB42cUdqilfHkkmZW6yTCaDosCjABLnp/EFI=";
+          };
+        });
+      };
+
       commonOverlays = [
         unstableOverlay
+        slurpFixOverlay
       ];
 
       # Same package set used by standalone flake packages.

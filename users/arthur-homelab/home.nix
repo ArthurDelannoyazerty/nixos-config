@@ -8,15 +8,6 @@ let
     else
       "${inputs.dotfiles}/${path}";
 
-  hyprlandAutoStart =
-    if (osConfig.programs ? hyprland && osConfig.programs.hyprland.enable) then ''
-      if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
-        exec Hyprland
-      fi
-    ''
-    else
-      "";
-
 in
 
 {
@@ -75,7 +66,6 @@ in
     settings = {
       auto_sync = false;
       update_check = false;
-      sync_address = "";
       style = "compact";
       inline_height = 10;
       show_preview = true;

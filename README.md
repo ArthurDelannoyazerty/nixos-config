@@ -88,7 +88,7 @@ nh os build .#nixos-homelab --impure
 
 Change this line in `flake.nix` to the right version :
 ```nix
-nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 # Change also the home-manager "url" field to the right release
 ```
 
@@ -97,11 +97,10 @@ Do **NOT** change the line `system.stateVersion` !
 Then update the flakes:
 ```bash
 nix flake update
-```
 
-Then:
-```bash
-nh os switch . --update --impure
+nh os boot .
+
+reboot
 ```
 
 Then push to github, pull to other computers and only run the `nh` command as flakes are updated from the flake.lock file
