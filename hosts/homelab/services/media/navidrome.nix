@@ -24,8 +24,8 @@
 
       # --- OIDC / SSO REVERSE PROXY AUTH ---
       # Match the header sent by Authentik's Caddy outpost
-      ND_REVERSEPROXYUSERHEADER = "X-Authentik-Username";
-      ND_REVERSEPROXYWHITELIST = "0.0.0.0/0";
+      ND_EXTAUTH_USERHEADER = "X-Authentik-Username";
+      ND_EXTAUTH_TRUSTEDSOURCES = "127.0.0.1/32,172.17.0.0/16";
       ND_EXTAUTH_LOGOUTURL = "https://${myConstants.services.navidrome.subdomain}.${myConstants.publicDomain}/outpost.goauthentik.io/sign_out";
     };
 

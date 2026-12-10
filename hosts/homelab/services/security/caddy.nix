@@ -369,42 +369,60 @@ in
           log
           ${privateOnly}
 
-          # 1. Expose Subsonic APIs, Navidrome native API (for Feishin), & Share links directly
-          @navidromeDirect path /rest/* /share/* /auth/login /api/*
-          handle @navidromeDirect {
-            # IMPORTANT: Strip auth headers so clients cannot spoof SSO headers on bypassed routes
+          route {
+            # Always strip client-supplied identity headers first
             request_header -X-Authentik-*
             request_header -Remote-User
-            reverse_proxy 172.17.0.1:${toString myConstants.services.navidrome.port}
-          }
 
-          # 2. Protect the Navidrome Web UI with Authentik SSO
-          handle {
-            # Authentik Outpost endpoint
+            # 1a. Bypass Authentik for Subsonic (/rest/*), shares (/share/*), and JWT login (/auth/login)
+            @navidromePublic {
+              path /rest/* /share/* /auth/login
+            }
+            handle @navidromePublic {
+              reverse_proxy 127.0.0.1:${toString myConstants.services.navidrome.port}
+            }
+
+            # 1b. Allow CORS preflights from Feishin Web (feishin.arthur-lab.com)
+            @corsPreflight {
+              method OPTIONS
+            }
+            handle @corsPreflight {
+              reverse_proxy 127.0.0.1:${toString myConstants.services.navidrome.port}
+            }
+
+            # 1c. Bypass Authentik ONLY for /api/* requests carrying a Navidrome JWT (e.g. Feishin).
+            #     Navidrome's own Web UI has no JWT under ExtAuth and falls through to forward_auth below.
+            @navidromeApiToken {
+              path /api/*
+              header X-ND-Authorization *
+            }
+            handle @navidromeApiToken {
+              reverse_proxy 127.0.0.1:${toString myConstants.services.navidrome.port}
+            }
+
+            # 2. Authentik Outpost endpoint (must be evaluated BEFORE forward_auth)
             handle /outpost.goauthentik.io/* {
-              reverse_proxy 172.17.0.1:${toString myConstants.services.authentik.port}
+              reverse_proxy 127.0.0.1:${toString myConstants.services.authentik.port} {
+                header_up Host {host}
+                header_up X-Forwarded-Proto https
+              }
             }
 
-            # Forward Auth check
-            forward_auth 127.0.0.1:${toString myConstants.services.authentik.port} {
-              uri /outpost.goauthentik.io/auth/caddy
-              copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid
-              trusted_proxies private_ranges
-              header_up Host {host}
-            }
-            
-            reverse_proxy 172.17.0.1:${toString myConstants.services.navidrome.port}
-          }
+            # 3. Protect the Navidrome Web UI (and its header-authenticated /api/* calls) with Authentik
+            handle {
+              forward_auth 127.0.0.1:${toString myConstants.services.authentik.port} {
+                uri /outpost.goauthentik.io/auth/caddy
+                copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid
+                trusted_proxies private_ranges
+                header_up Host {host}
+                header_up X-Forwarded-Proto https
+              }
 
-          # 3. Redirect to login if unauthorized (401)
-          handle_errors {
-            @401 expression {err.status_code} == 401
-            handle @401 {
-              redir https://${myConstants.services.authentik.subdomain}.${myConstants.publicDomain}/outpost.goauthentik.io/start?rd={request.uri}
+              reverse_proxy 127.0.0.1:${toString myConstants.services.navidrome.port}
             }
           }
         '';
-      };    
+      };
 
       # --- COBALT WEB UI (Protected by Authentik SSO + Cloudflare PIN) ---
       "http://${myConstants.services.cobalt-web.subdomain}.${domain}" = {

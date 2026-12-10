@@ -235,7 +235,7 @@ rec {
     navidrome = {
       port = 4533;
       subdomain = "navidrome";
-      version = "0.63.2";
+      version = "0.65.0";
       containerName = "navidrome";
     };
     navidrome-importer = {
