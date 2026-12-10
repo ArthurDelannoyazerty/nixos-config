@@ -221,12 +221,6 @@ let
             href: https://${myConstants.services.finance.subdomain}.${myConstants.publicDomain}
             siteMonitor: ${internalHost}:${toString myConstants.services.finance.port}
             description: Finances
-        - Antares:
-            icon: mdi-chip
-            href: https://${myConstants.services.antares.subdomain}.${myConstants.publicDomain}
-            description: Simulateur Circuits Logiques
-            server: my-docker
-            container: ${myConstants.services.antares.containerName}
         - Forgejo:
             icon: forgejo.png
             href: https://${myConstants.services.forgejo.subdomain}.${myConstants.publicDomain}
