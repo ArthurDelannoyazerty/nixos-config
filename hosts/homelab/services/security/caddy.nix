@@ -85,6 +85,21 @@ in
         '';
       };
 
+
+      # --- ANTARES ---
+      "http://${myConstants.services.antares.subdomain}.${domain}" = {
+        extraConfig = ''
+          log
+          ${privateOnly}
+          ${authentikMiddleware}
+
+          reverse_proxy 127.0.0.1:${toString myConstants.services.antares.port} {
+            header_up Host {host}
+            header_up X-Real-IP {remote}
+          }
+        '';
+      };
+
       # --- FINANCE ---
       "http://${myConstants.services.finance.subdomain}.${domain}" = {
         extraConfig = ''

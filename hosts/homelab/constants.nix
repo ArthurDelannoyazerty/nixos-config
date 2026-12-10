@@ -27,6 +27,12 @@ rec {
 
   # THE REGISTRY
   services = {
+    antares = {
+      port = 3012;
+      subdomain = "antares";
+      version = "2.5.0";
+      containerName = "antares";
+    };
     ariang = {
       port = 8012;
       rpc-port = 6800;

@@ -38,6 +38,7 @@
 
     /* ------------------------------- MONITORING ------------------------------- */
     ./services/monitoring/alloy.nix 
+    ./services/random/antares.nix
     ./services/monitoring/borgmatic.nix
     ./services/monitoring/grafana.nix 
     ./services/monitoring/loki.nix
