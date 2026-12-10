@@ -47,8 +47,6 @@ in
     enable = true;
 
     initExtra = ''
-      ${hyprlandAutoStart}
-
       if [ -f "${dotfilesDir}/bash/.bashrc" ]; then
         source "${dotfilesDir}/bash/.bashrc"
       elif [ -f "${inputs.dotfiles}/bash/.bashrc" ]; then
