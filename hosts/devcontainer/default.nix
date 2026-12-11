@@ -47,6 +47,7 @@ let
   # Development infrastructure
   nix
   nil
+  comma
   uv
   python3 # Only for system package, the rest is handled via uv
   nodejs
