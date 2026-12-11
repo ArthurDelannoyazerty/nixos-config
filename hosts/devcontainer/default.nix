@@ -1,10 +1,21 @@
-{ pkgs, nixpkgsInput, nixpkgsUnstableInput, stream ? false, ... }:
+{ pkgs, nixpkgsInput, nixpkgsUnstableInput, nixIndexDatabase, stream ? false, ... }:
 
 let
   inherit (pkgs) lib;
 
   unstablePkgs = import nixpkgsUnstableInput {
       system = pkgs.stdenv.hostPlatform.system;
+    };
+
+  system = pkgs.stdenv.hostPlatform.system;
+
+  indexPackages = nixIndexDatabase.packages.${system};
+
+  commaWithDb = pkgs.callPackage
+    "${nixIndexDatabase}/comma-wrapper.nix"
+    {
+      nix-index-database =
+        indexPackages.nix-index-stable-small-database;
     };
 
   mkScript = name: source: pkgs.writeShellScriptBin name (builtins.readFile source);
@@ -20,77 +31,77 @@ let
   # Nix profile or supplied by individual project flakes.
   basePackages = with pkgs; [
       # POSIX / shell essentials
-  bashInteractive
-  coreutils findutils gnugrep gnused gawk
-  gnutar gzip bzip2 xz zip unzip
-  which diffutils patch
-  procps psmisc util-linux
-  file less vim ncurses
+    bashInteractive
+    coreutils findutils gnugrep gnused gawk
+    gnutar gzip bzip2 xz zip unzip
+    which diffutils patch
+    procps psmisc util-linux
+    file less vim ncurses
 
-  # Networking / debugging
-  iproute2
-  iputils
-  dnsutils
-  netcat-openbsd
-  socat
-  lsof
-  openssh
-  curl
-  cacert
-  iana-etc
-  rsync
+    # Networking / debugging
+    iproute2
+    iputils
+    dnsutils
+    netcat-openbsd
+    socat
+    lsof
+    openssh
+    curl
+    cacert
+    iana-etc
+    rsync
 
-  # Git
-  gitMinimal
-  git-lfs
+    # Git
+    gitMinimal
+    git-lfs
 
-  # Development infrastructure
-  nix
-  nil
-  comma
-  uv
-  python3 # Only for system package, the rest is handled via uv
-  nodejs
-  patchelf
-  docker
+    # Development infrastructure
+    nix
+    nil
+    commaWithDb
+    uv
+    python3 # Only for system package, the rest is handled via uv
+    nodejs
+    patchelf
+    docker
 
-  # Data / structured text
-  jq
-  yq-go
-  sqlite
+    # Data / structured text
+    jq
+    yq-go
+    sqlite
 
-  # Navigation / inspection
-  ripgrep
-  fd
-  tree
-  bat
-  eza
-  fzf
+    # Navigation / inspection
+    ripgrep
+    fd
+    tree
+    bat
+    eza
+    fzf
 
-  # Shell environment
-  direnv
-  nix-direnv
-  bash-preexec
-  starship
-  atuin
-  tmux
-  btop
-  tldr
+    # Shell environment
+    direnv
+    nix-direnv
+    bash-preexec
+    starship
+    atuin
+    tmux
+    btop
+    tldr
 
-  # Container init
-  tini
+    # Container init
+    tini
 
-  # Your tooling
-  entrypoint
-  seedNix
-  syncDotfiles
-  installExtensions
-  doctor
-  withGpuLibs
-  nvitop
-  rclone
+    # Your tooling
+    entrypoint
+    seedNix
+    syncDotfiles
+    installExtensions
+    doctor
+    withGpuLibs
+    nvitop
+    rclone
 
-  unstablePkgs.opencode
+    unstablePkgs.opencode
 
   ];
 
