@@ -19,6 +19,10 @@
       ND_COVERARTQUALITY = "75";    # ~85% bandwidth reduction
       ND_ENABLEWEBPENCODING = "true";
 
+      ND_COVERARTPRIORITY = "embedded";
+      ND_DISCARTPRIORITY = "embedded";
+      ND_ENABLEMEDIAFILECOVERART = "true";
+
       ND_IMAGECACHESIZE = "5GB";
       ND_TRANSCODINGCACHESIZE = "1GB";
 
