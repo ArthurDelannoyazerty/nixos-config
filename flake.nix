@@ -92,14 +92,12 @@
         devcontainer = import ./hosts/devcontainer/default.nix {
           inherit pkgs;
           nixpkgsInput = inputs.nixpkgs;
-          nixpkgsUnstableInput = inputs.nixpkgs-unstable;
           nixIndexDatabase = inputs.nix-index-database;
         };
 
         devcontainer-stream = import ./hosts/devcontainer/default.nix {
           inherit pkgs;
           nixpkgsInput = inputs.nixpkgs;
-          nixpkgsUnstableInput = inputs.nixpkgs-unstable;
           nixIndexDatabase = inputs.nix-index-database;
           stream = true;
         };

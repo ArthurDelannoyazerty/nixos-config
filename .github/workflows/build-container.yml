@@ -137,6 +137,7 @@ jobs:
 
           docker run --rm \
             --network none \
+            --env DEVCONTAINER_INSTALL_OPENCODE=0 \
             --user 999:999 \
             --read-only \
             --tmpfs /tmp:rw,nosuid,nodev,mode=1777 \

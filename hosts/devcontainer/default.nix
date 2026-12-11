@@ -1,11 +1,7 @@
-{ pkgs, nixpkgsInput, nixpkgsUnstableInput, nixIndexDatabase, stream ? false, ... }:
+{ pkgs, nixpkgsInput, nixIndexDatabase, stream ? false, ... }:
 
 let
   inherit (pkgs) lib;
-
-  unstablePkgs = import nixpkgsUnstableInput {
-      system = pkgs.stdenv.hostPlatform.system;
-    };
 
   system = pkgs.stdenv.hostPlatform.system;
 
@@ -26,11 +22,12 @@ let
   installExtensions = mkScript "devcontainer-install-extensions" ./scripts/install-extensions.sh;
   doctor = mkScript "devcontainer-doctor" ./scripts/doctor.sh;
   withGpuLibs = mkScript "devcontainer-with-gpu-libs" ./scripts/with-gpu-libs.sh;
+  installOpencode = mkScript "install-opencode" ./scripts/install-opencode.sh;
 
   # Daily-use tools. Larger toolchains can be installed into the persistent
   # Nix profile or supplied by individual project flakes.
   basePackages = with pkgs; [
-      # POSIX / shell essentials
+    # POSIX / shell essentials
     bashInteractive
     coreutils findutils gnugrep gnused gawk
     gnutar gzip bzip2 xz zip unzip
@@ -96,12 +93,11 @@ let
     seedNix
     syncDotfiles
     installExtensions
+    installOpencode
     doctor
     withGpuLibs
     nvitop
     rclone
-
-    unstablePkgs.opencode
 
   ];
 
@@ -219,7 +215,7 @@ ATUIN
         "LOGNAME=arthur"
         "HOME=/home/arthur"
         "SHELL=/bin/bash"
-        "PATH=/home/arthur/.local/bin:/home/arthur/.nix-profile/bin:/home/arthur/.local/state/nix/profile/bin:/home/arthur/.local/state/nix/profiles/profile/bin:/bin:/usr/bin:/usr/local/bin"
+        "PATH=/home/arthur/.opencode/bin:/home/arthur/.local/bin:/home/arthur/.nix-profile/bin:/home/arthur/.local/state/nix/profile/bin:/home/arthur/.local/state/nix/profiles/profile/bin:/bin:/usr/bin:/usr/local/bin"
         "XDG_CONFIG_HOME=/home/arthur/.config"
         "XDG_CACHE_HOME=/home/arthur/.cache"
         "XDG_STATE_HOME=/home/arthur/.local/state"
