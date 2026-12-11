@@ -78,6 +78,7 @@ let
     # Shell environment
     direnv
     nix-direnv
+    devenv
     bash-preexec
     starship
     atuin
