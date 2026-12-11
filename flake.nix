@@ -13,6 +13,11 @@
     nix-flatpak.url = "github:gmodena/nix-flatpak";
     grub2-themes.url = "github:vinceliuice/grub2-themes";
 
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     dotfiles = {
       url = "github:ArthurDelannoyazerty/dotfiles";
       flake = false;
@@ -87,13 +92,13 @@
         devcontainer = import ./hosts/devcontainer/default.nix {
           inherit pkgs;
           nixpkgsInput = inputs.nixpkgs;
-          nixpkgsUnstableInput = inputs.nixpkgs-unstable;
+          nixIndexDatabase = inputs.nix-index-database;
         };
 
         devcontainer-stream = import ./hosts/devcontainer/default.nix {
           inherit pkgs;
           nixpkgsInput = inputs.nixpkgs;
-          nixpkgsUnstableInput = inputs.nixpkgs-unstable;
+          nixIndexDatabase = inputs.nix-index-database;
           stream = true;
         };
       };

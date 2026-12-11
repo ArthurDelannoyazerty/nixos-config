@@ -41,6 +41,16 @@ nix path-info "$DEVCONTAINER_ROOT" >/dev/null
 
 touch /tmp/devcontainer-ready
 
+# Bootstrap OpenCode asynchronously.
+if [[ "${DEVCONTAINER_INSTALL_OPENCODE:-1}" == "1" ]]; then
+    (
+        install-opencode \
+            </dev/null \
+            >>"$HOME/.local/state/opencode-install.log" \
+            2>&1 &
+    )
+fi
+
 if [[ $# == 0 ]]; then
   set -- /bin/sleep infinity
 fi
