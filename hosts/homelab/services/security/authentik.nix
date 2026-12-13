@@ -50,6 +50,9 @@ in
       extraOptions = [ 
         "--add-host=host.docker.internal:host-gateway" 
         "--link=${myConstants.services.authentik-db.containerName}:${myConstants.services.authentik-db.containerName}" 
+        "--memory=1g"
+        "--memory-reservation=512m"
+        "--cpus=1.0"
       ];
     };
 
@@ -64,6 +67,11 @@ in
       volumes = [ "${myConstants.paths.servicesSSD}/authentik/postgres:/var/lib/postgresql/data" ];
       # mapping from the leftover Redis 6379 to Postgres 5432
       ports = [ "127.0.0.1:${toString myConstants.services.authentik-db.port}:5432" ];
+      extraOptions = [
+        "--memory=512m"
+        "--memory-reservation=256m"
+        "--cpus=1.0"
+      ];
     };
 
     # The Worker
@@ -79,6 +87,9 @@ in
       ];
       extraOptions = [ 
         "--link=${myConstants.services.authentik-db.containerName}:${myConstants.services.authentik-db.containerName}" 
+        "--memory=1g"
+        "--memory-reservation=512m"
+        "--cpus=1.0"
       ];
     };
   };

@@ -17,5 +17,11 @@
       SERVER_LOCK = "true";         # Cleaner login (hides server URL editing)
       ANALYTICS_DISABLED = "true";  # Disables built-in Umami tracking script
     };
+
+    extraOptions = [
+      "--memory=128m"
+      "--memory-reservation=32m"
+      "--cpus=0.5"
+    ];
   };
 }

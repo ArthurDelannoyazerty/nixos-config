@@ -20,6 +20,12 @@ in
     volumes =[
       "${myConstants.paths.servicesSSD}/wanderer/meili_data:/meili_data/data.ms"
     ];
+
+    extraOptions = [
+      "--memory=1g"
+      "--memory-reservation=256m"
+      "--cpus=1.0"
+    ];
   };
 
   virtualisation.oci-containers.containers.${myConstants.services.wanderer-db.containerName} = {
@@ -35,6 +41,11 @@ in
     };
     volumes =[
       "${myConstants.paths.servicesSSD}/wanderer/pb_data_new:/pb_data"
+    ];
+    extraOptions = [
+      "--memory=512m"
+      "--memory-reservation=128m"
+      "--cpus=1.0"
     ];
   };
 
@@ -61,6 +72,12 @@ in
     };
     volumes =[
       "${myConstants.paths.servicesSSD}/wanderer/uploads:/app/uploads"
+    ];
+
+    extraOptions = [
+      "--memory=512m"
+      "--memory-reservation=128m"
+      "--cpus=1.0"
     ];
 
   };

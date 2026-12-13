@@ -38,5 +38,11 @@
       # The folder where Torrents will actually be downloaded
       "${myConstants.paths.services2TB}/qbittorrent/downloads:/downloads" 
     ];
+
+    extraOptions = [
+      "--memory=2g"
+      "--memory-reservation=512m"
+      "--cpus=2.0"
+    ];
   };
 }

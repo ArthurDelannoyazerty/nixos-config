@@ -11,6 +11,13 @@
       PGID = "1000"; 
       TZ = "Europe/Paris"; 
     };
+
     volumes = [ "${myConstants.paths.servicesSSD}/prowlarr:/config" ];
+
+    extraOptions = [
+      "--memory=1g"
+      "--memory-reservation=256m"
+      "--cpus=1.0"
+    ];
   };
 }

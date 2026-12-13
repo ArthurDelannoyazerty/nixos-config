@@ -10,5 +10,11 @@
       PUB_ENV = "production";
       PUB_HOSTNAME = "${myConstants.services.vert.subdomain}.${myConstants.publicDomain}";
     };
+
+    extraOptions = [
+      "--memory=128m"
+      "--memory-reservation=32m"
+      "--cpus=0.5"
+    ];
   };
 }

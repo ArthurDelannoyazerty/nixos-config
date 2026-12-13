@@ -25,5 +25,11 @@
       # Optional but highly recommended: Let Cleanuparr see your downloads folder so it can delete unlinked "junk" files taking up space.
       "${myConstants.paths.services2TB}/qbittorrent/downloads:/downloads"
     ];
+
+    extraOptions = [
+      "--memory=1g"
+      "--memory-reservation=256m"
+      "--cpus=1.0"
+    ];
   };
 }

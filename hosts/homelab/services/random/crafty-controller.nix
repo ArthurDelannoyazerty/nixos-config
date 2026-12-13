@@ -32,5 +32,11 @@
       "${myConstants.paths.disk2TB}/crafty/logs:/crafty/logs"
       "${myConstants.paths.disk2TB}/crafty/import:/crafty/import"
     ];
+
+    extraOptions = [
+      "--memory=4g"
+      "--memory-reservation=1g"
+      "--cpus=3.0"
+    ];
   };
 }

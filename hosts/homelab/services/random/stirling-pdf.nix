@@ -19,5 +19,11 @@
       "${myConstants.paths.servicesSSD}/stirling-pdf/extraConfigs:/configs"
       "${myConstants.paths.servicesSSD}/stirling-pdf/customFiles:/customFiles"
     ];
+
+    extraOptions = [
+      "--memory=6g"
+      "--memory-reservation=512m"
+      "--cpus=3.0"
+    ];
   };
 }

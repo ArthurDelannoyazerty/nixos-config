@@ -25,5 +25,11 @@
       "${myConstants.paths.servicesSSD}/ariang/config:/aria2/conf:rw"
       "${myConstants.paths.disk4TB}/downloads:/aria2/data:rw"
     ];
+
+    extraOptions = [
+      "--memory=512m"
+      "--memory-reservation=128m"
+      "--cpus=1.0"
+    ];
   };
 }

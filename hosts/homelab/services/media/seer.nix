@@ -21,5 +21,11 @@
     volumes = [
       "${myConstants.paths.servicesSSD}/seerr:/app/config"
     ];
+
+    extraOptions = [
+      "--memory=1g"
+      "--memory-reservation=256m"
+      "--cpus=1.0"
+    ];
   };
 }

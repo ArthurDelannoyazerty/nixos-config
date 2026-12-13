@@ -779,8 +779,11 @@ in
     ];
 
     extraOptions = [ 
-        "--add-host=host.docker.internal:host-gateway" 
-        "--link=socket-proxy:socket-proxy"
+      "--add-host=host.docker.internal:host-gateway" 
+      "--link=socket-proxy:socket-proxy"
+      "--memory=512m"
+      "--memory-reservation=128m"
+      "--cpus=1.0"
     ];
   };
 }

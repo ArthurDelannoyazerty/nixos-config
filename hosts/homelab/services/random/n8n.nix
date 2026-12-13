@@ -23,5 +23,11 @@
       N8N_BLOCK_FILE_ACCESS_TO_N8N_FILES = "false";
       N8N_RESTRICT_FILE_ACCESS_TO = "/home/node/.n8n";
     };
+
+    extraOptions = [
+      "--memory=2g"
+      "--memory-reservation=512m"
+      "--cpus=1.5"
+    ];
   };
 }

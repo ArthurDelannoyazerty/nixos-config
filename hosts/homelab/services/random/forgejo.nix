@@ -61,5 +61,11 @@ in
       "${myConstants.paths.servicesSSD}/forgejo:/data"
       "/etc/localtime:/etc/localtime:ro"
     ];
+
+    extraOptions = [
+      "--memory=1g"
+      "--memory-reservation=256m"
+      "--cpus=2.0"
+    ];
   };
 }

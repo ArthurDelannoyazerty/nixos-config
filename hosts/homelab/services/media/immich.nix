@@ -38,6 +38,9 @@ in
         "--link=${myConstants.services.immich-redis.containerName}:${myConstants.services.immich-redis.containerName}"
         "--link=${myConstants.services.immich-machine-learning.containerName}:${myConstants.services.immich-machine-learning.containerName}"
         "--device=/dev/dri:/dev/dri" # Intel QuickSync Hardware Acceleration
+        "--memory=2g"
+        "--memory-reservation=512m"
+        "--cpus=2.0"
       ];
     };
     
@@ -53,11 +56,21 @@ in
       environmentFiles = [ envFile ];
       volumes = [ "${myConstants.paths.servicesSSD}/immich/postgres:/var/lib/postgresql/data" ];
       ports = [ "127.0.0.1:${toString myConstants.services.immich-db.port}:5432" ]; 
+      extraOptions = [
+        "--memory=2g"
+        "--memory-reservation=512m"
+        "--cpus=2.0"
+      ];
     };
 
     # The Cache
     ${myConstants.services.immich-redis.containerName} = {
       image = "docker.io/valkey/valkey:${myConstants.services.immich-redis.version}";
+      extraOptions = [
+        "--memory=256m"
+        "--memory-reservation=64m"
+        "--cpus=0.5"
+      ];
     };
 
     # Machine Learning
@@ -72,6 +85,9 @@ in
       ];
       extraOptions = [
         "--link=${myConstants.services.immich-db.containerName}:${myConstants.services.immich-db.containerName}"
+        "--memory=3g"
+        "--memory-reservation=512m"
+        "--cpus=2.0"
       ];
     };
   };

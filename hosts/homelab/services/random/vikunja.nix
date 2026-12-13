@@ -28,6 +28,12 @@
       "${myConstants.paths.servicesSSD}/vikunja/files:/app/vikunja/files"
       "${myConstants.paths.servicesSSD}/vikunja/db:/app/vikunja/db"
     ];
+
+    extraOptions = [
+      "--memory=512m"
+      "--memory-reservation=128m"
+      "--cpus=1.0"
+    ];
   };
 
   # 3. Ensure data directories exist on host

@@ -6,11 +6,6 @@
 
     ports = [ "${toString myConstants.services.komga.port}:25600" ];
 
-    extraOptions = [
-      "--dns=1.1.1.1"
-      "--dns=8.8.8.8"
-    ];
-
     environmentFiles = [
       "${myConstants.paths.servicesSSD}/komga/secrets.env"
     ];
@@ -30,6 +25,14 @@
       "${myConstants.paths.disk4TB}/media/light_novel:/media/light_novel" 
       "${myConstants.paths.disk4TB}/media/ebook:/media/ebook" 
 
+    ];
+
+    extraOptions = [
+      "--dns=1.1.1.1"
+      "--dns=8.8.8.8"
+      "--memory=2g"
+      "--memory-reservation=512m"
+      "--cpus=2.0"
     ];
   };
 }

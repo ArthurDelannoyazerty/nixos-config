@@ -35,6 +35,9 @@
     extraOptions = [
       "--device=/dev/dri:/dev/dri"
       "--tmpfs=/transcode:rw,noexec,nosuid,size=4G"       # This creates a virtual folder in RAM (up to 4GB size limit, which is plenty for temporary video segments)
+      "--memory=6g"
+      "--memory-reservation=512m"
+      "--cpus=3.0"
     ];
   };
 }

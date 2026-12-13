@@ -80,6 +80,12 @@ in
     ports = [
       "127.0.0.1:${toString myConstants.services.marimo.port}:${toString containerPort}"
     ];
+
+    extraOptions = [
+      "--memory=4g"
+      "--memory-reservation=512m"
+      "--cpus=2.0"
+    ];
   };
 
   # Read-only gallery
@@ -130,6 +136,12 @@ in
 
     ports = [
       "127.0.0.1:${toString myConstants.services.marimo-apps.port}:${toString containerPort}"
+    ];
+
+    extraOptions = [
+      "--memory=2g"
+      "--memory-reservation=256m"
+      "--cpus=1.5"
     ];
   };
 

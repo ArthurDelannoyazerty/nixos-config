@@ -15,5 +15,11 @@
     ports =[
       "0.0.0.0:${toString myConstants.services.onlyoffice.port}:80"
     ];
+
+    extraOptions = [
+      "--memory=4g"
+      "--memory-reservation=1g"
+      "--cpus=2.0"
+    ];
   };
 }

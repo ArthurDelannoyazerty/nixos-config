@@ -29,6 +29,9 @@
     extraOptions = [ 
       "--add-host=host.docker.internal:host-gateway" 
       "--link=socket-proxy:socket-proxy"
+      "--memory=256m"
+      "--memory-reservation=128m"
+      "--cpus=0.5"
     ];
   };
 }

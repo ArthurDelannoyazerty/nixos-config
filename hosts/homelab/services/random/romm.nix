@@ -55,6 +55,9 @@
       extraOptions = [ 
         "--link=${toString myConstants.services.romm-db.containerName}:${toString myConstants.services.romm-db.containerName}" 
         "--link=${toString myConstants.services.romm-redis.containerName}:${toString myConstants.services.romm-redis.containerName}" 
+        "--memory=2g"
+        "--memory-reservation=512m"
+        "--cpus=2.0"
       ]; 
     };
 
@@ -65,14 +68,26 @@
         MARIADB_DATABASE = "romm";
         MARIADB_USER = "romm_user";
       };
+
       volumes =[
         "${myConstants.paths.servicesSSD}/romm/db:/var/lib/mysql"
+      ];
+
+      extraOptions = [
+        "--memory=1g"
+        "--memory-reservation=256m"
+        "--cpus=1.0"
       ];
     };
 
     ${myConstants.services.romm-redis.containerName} = {
       image = "redis:${toString myConstants.services.romm-redis.version}";
       volumes = [ "${myConstants.paths.servicesSSD}/romm/redis:/data" ];
+      extraOptions = [
+        "--memory=256m"
+        "--memory-reservation=64m"
+        "--cpus=0.5"
+      ];
     };
 
   };

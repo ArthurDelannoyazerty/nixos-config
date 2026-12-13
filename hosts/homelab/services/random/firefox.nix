@@ -26,6 +26,9 @@
       "--security-opt=seccomp=unconfined"
       # CRITICAL: Gives the container 1GB of shared memory to prevent tab crashes on heavy sites
       "--shm-size=1gb"
+      "--memory=3g"
+      "--memory-reservation=512m"
+      "--cpus=2.0"
     ];
   };
 }

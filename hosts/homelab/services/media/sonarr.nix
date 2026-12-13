@@ -19,5 +19,11 @@
       # Drive where Jellyfin reads media
       "${myConstants.paths.disk4TB}/media:/media" 
     ];
+
+    extraOptions = [
+      "--memory=1g"
+      "--memory-reservation=256m"
+      "--cpus=1.0"
+    ];
   };
 }

@@ -114,6 +114,12 @@ in
     ports =[
       "0.0.0.0:${toString myConstants.services.filebrowser-quantum.port}:80"
     ];
+
+    extraOptions = [
+      "--memory=2g"
+      "--memory-reservation=512m"
+      "--cpus=2.0"
+    ];
   };
 
   systemd.services."docker-${toString myConstants.services.filebrowser-quantum.containerName}" = {

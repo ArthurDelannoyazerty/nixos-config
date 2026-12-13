@@ -24,6 +24,9 @@ in
 
     extraOptions = [ 
       "--add-host=host.docker.internal:host-gateway" 
+      "--memory=512m"
+      "--memory-reservation=128m"
+      "--cpus=1.0"
     ];
   };
 }

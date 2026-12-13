@@ -14,6 +14,9 @@
     # Headless browsers require extra shared memory to prevent crashing
     extraOptions = [
       "--shm-size=1gb"
+      "--memory=2g"
+      "--memory-reservation=512m"
+      "--cpus=2.0"
     ];
   };
 }

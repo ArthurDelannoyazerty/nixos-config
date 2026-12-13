@@ -25,6 +25,12 @@ in
     volumes = [
       "${myConstants.paths.servicesSSD}/litellm/postgres:/var/lib/postgresql/data"
     ];
+
+    extraOptions = [
+      "--memory=1g"
+      "--memory-reservation=256m"
+      "--cpus=1.0"
+    ];
   };
 
 
@@ -90,6 +96,9 @@ in
     # a stable hostname without publishing PostgreSQL on the host.
     extraOptions = [
       "--link=${myConstants.services.litellm-db.containerName}:litellm-db"
+      "--memory=4g"
+      "--memory-reservation=512m"
+      "--cpus=1.5"
     ];
   };
 }

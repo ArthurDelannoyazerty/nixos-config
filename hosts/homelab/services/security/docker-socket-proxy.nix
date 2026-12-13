@@ -12,5 +12,10 @@
       VOLUMES    = "0";
       POST       = "0"; # CRITICAL: Deny any capability to create/destroy containers
     };
+    extraOptions = [
+      "--memory=128m"
+      "--memory-reservation=32m"
+      "--cpus=0.5"
+    ];
   };
 }
