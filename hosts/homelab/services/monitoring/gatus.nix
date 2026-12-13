@@ -195,7 +195,11 @@ in
         (mkEndpoint {
           name = "FreshRSS";
           group = "Apps";
-          url = "http://127.0.0.1:${toString myConstants.services.freshrss.port}";
+          url = "http://127.0.0.1:${toString myConstants.services.freshrss.port}/api/";
+          conditions = [
+            "[STATUS] == 200"
+            "[BODY] == pat(*FreshRSS API endpoints*)"
+          ];
         })
         (mkEndpoint {
           name = "Vikunja";

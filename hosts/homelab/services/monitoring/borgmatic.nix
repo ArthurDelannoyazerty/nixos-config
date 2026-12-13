@@ -109,19 +109,19 @@ in
         }
         {
           after = "action";
-          when =[ "create" ];
-          run =[
+          when = [ "create" ];
+          run = [
             "echo 'Backup finished successfully. Cleaning up dumps...'"
             "rm -f ${authentikDump} ${immichDump} ${rommDump}"
-            ". ${gatusEnvFile} && ${pkgs.curl}/bin/curl -fsS --retry 3 --max-time 10 -X POST -H \"Authorization: Bearer $GATUS_BORGMATIC_TOKEN\" \"http://127.0.0.1:${toString myConstants.services.gatus.port}/api/v1/endpoints/Backups_Borgmatic/external?success=true\""
+            ". ${gatusEnvFile} && ${pkgs.curl}/bin/curl -fsS --retry 3 --max-time 10 -X POST -H \"Authorization: Bearer $GATUS_BORGMATIC_TOKEN\" \"http://127.0.0.1:${toString myConstants.services.gatus.port}/api/v1/endpoints/backups_borgmatic/external?success=true\""
           ];
         }
         {
           after = "error";
-          run =[
+          run = [
             "echo '🚨 Error during Borgmatic backup! Cleaning up leftover dumps...'"
             "rm -f ${authentikDump} ${immichDump} ${rommDump}"
-            ". ${gatusEnvFile} && ${pkgs.curl}/bin/curl -fsS --retry 3 --max-time 10 -X POST -H \"Authorization: Bearer $GATUS_BORGMATIC_TOKEN\" \"http://127.0.0.1:${toString myConstants.services.gatus.port}/api/v1/endpoints/Backups_Borgmatic/external?success=false&error=borgmatic_backup_failed\""
+            ". ${gatusEnvFile} && ${pkgs.curl}/bin/curl -fsS --retry 3 --max-time 10 -X POST -H \"Authorization: Bearer $GATUS_BORGMATIC_TOKEN\" \"http://127.0.0.1:${toString myConstants.services.gatus.port}/api/v1/endpoints/backups_borgmatic/external?success=false&error=borgmatic_backup_failed\""
           ];
         }
       ];

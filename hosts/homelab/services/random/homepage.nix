@@ -392,13 +392,13 @@ let
                 url: ${internalHost}:${toString myConstants.services.scrutiny.port}
         - Borgmatic Backups:
             icon: mdi-database-check
-            href: https://${myConstants.services.gatus.subdomain}.${myConstants.publicDomain}/endpoints/Backups_Borgmatic
+            href: https://${myConstants.services.gatus.subdomain}.${myConstants.publicDomain}/endpoints/backups_borgmatic
             description: Nightly Backups
             id: borg-backups
             widget:
                 refreshInterval: 10000
                 type: customapi
-                url: ${internalHost}:${toString myConstants.services.gatus.port}/api/v1/endpoints/Backups_Borgmatic/statuses?page=1&pageSize=1
+                url: ${internalHost}:${toString myConstants.services.gatus.port}/api/v1/endpoints/backups_borgmatic/statuses?page=1&pageSize=1
                 mappings:
                   - field: results.0.success
                     label: Status
