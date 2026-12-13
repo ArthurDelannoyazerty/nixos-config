@@ -56,8 +56,13 @@ EOF
       write_entry "litellm"  "LiteLLM"           "LLM Gateway Proxy"           "docker-${myConstants.services.litellm.containerName}.service"
       write_entry "firefox"  "Firefox"           "Virtual Browser"             "docker-${myConstants.services.firefox.containerName}.service"
 
-      chmod 0644 "$tmp"
-      mv "$tmp" "${entityFile}"
+      if [ -f "${entityFile}" ]; then
+        cat "$tmp" > "${entityFile}"
+        chmod 0644 "${entityFile}"
+      else
+        chmod 0644 "$tmp"
+        mv "$tmp" "${entityFile}"
+      fi
     '';
   };
 
@@ -132,11 +137,9 @@ EOF
           ;;
       esac
 
-      if [ "$action" = "start" ]; then
-        systemctl start "''${units[@]}"
-      else
-        systemctl stop "''${units[@]}"
-      fi
+      for u in "''${units[@]}"; do
+        systemctl "$action" "$u"
+      done
 
       olivetin-refresh-entities
       echo "$svc: $action completed."
@@ -168,6 +171,7 @@ in
 
   services.olivetin = {
     enable = true;
+    package = pkgs.olivetin-3k;
 
     path = [
       pkgs.systemd
@@ -209,6 +213,20 @@ in
             kill = true;
           };
         }
+        {
+          name = "cron";
+          matchUsernames = [ "cron" ];
+          permissions = {
+            exec = true;
+          };
+        }
+        {
+          name = "system_triggers";
+          matchUsergroups = [ "system" ];
+          permissions = {
+            exec = true;
+          };
+        }
       ];
 
       entities = [
@@ -239,8 +257,8 @@ in
           title = "Refresh Service States";
           icon = "&#128260;";
           shell = "olivetin-refresh-entities";
-          execOnStartup = true;
-          execOnCron = "*/1 * * * *";
+          execOnCron = [ "*/1 * * * *" ];
+          acls = [ "cron" "system_triggers" ];
           timeout = 15;
         }
       ];
