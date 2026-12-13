@@ -1,5 +1,16 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 
+
+let 
+  system = pkgs.stdenv.hostPlatform.system;
+  indexPackages = inputs.nix-index-database.packages.${system};
+
+  commaWithDb = pkgs.callPackage
+    "${inputs.nix-index-database}/comma-wrapper.nix"
+    {
+      nix-index-database = indexPackages.nix-index-stable-small-database;
+    };
+in 
 {
   # Basic system settings
   system.stateVersion = "25.05";
@@ -64,10 +75,12 @@
     jq
     ripgrep
     nix-tree
+    direnv
+    devenv
+    commaWithDb     # comma wrapper 
     
     lazyjournal
 
-    btop
     tree
     starship
     killall
@@ -75,9 +88,6 @@
     bat 
     eza  
     fzf 
-
-    nerd-fonts.iosevka
-    nerd-fonts.iosevka-term
   ];
 
   programs.gdk-pixbuf.modulePackages = [ pkgs.librsvg ];
