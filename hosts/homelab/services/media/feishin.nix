@@ -10,13 +10,12 @@
       SERVER_NAME = "Navidrome";
       SERVER_TYPE = "navidrome"; 
       SERVER_URL = "https://${myConstants.services.navidrome.subdomain}.${myConstants.publicDomain}";
-      SERVER_LOCK = "false";
-      PUID = "1000";
-      PGID = "1000";
-    };
 
-    extraOptions = [ 
-      "--add-host=host.docker.internal:host-gateway" 
-    ];
+      # ~6 months (182.5 days = 4380h, or 4320h for 180 days)
+      ND_SESSIONTIMEOUT = "4380h";
+
+      SERVER_LOCK = "true";         # Cleaner login (hides server URL editing)
+      ANALYTICS_DISABLED = "true";  # Disables built-in Umami tracking script
+    };
   };
 }
