@@ -216,6 +216,10 @@ rec {
       version = "latest";
       containerName = "obsidian2docmost";
     };
+    olivetin = {
+      port = 1337;
+      subdomain = "olivetin";
+    };
     onlyoffice = {
       port = 8099;
       subdomain = "onlyoffice";

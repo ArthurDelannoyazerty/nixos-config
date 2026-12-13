@@ -17,6 +17,7 @@ in
 
   virtualisation.oci-containers.containers.${myConstants.services.litellm-db.containerName} = {
     image = "postgres:${myConstants.services.litellm-db.version}";
+    autoStart = false;
 
     environmentFiles = [
       "${myConstants.paths.servicesSSD}/litellm/postgres.env"
@@ -40,6 +41,7 @@ in
 
   virtualisation.oci-containers.containers.${myConstants.services.litellm.containerName} = {
     image = "ghcr.io/berriai/litellm:${myConstants.services.litellm.version}";
+    autoStart = false;
 
     # Important: only Caddy should access this port directly.
     ports = [

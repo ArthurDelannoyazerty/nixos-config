@@ -562,6 +562,16 @@ in
         '';
       };
 
+      # --- OLIVETIN (Admin-only on-demand container toggles) ---
+      "http://${myConstants.services.olivetin.subdomain}.${domain}" = {
+        extraConfig = ''
+          log
+          ${privateOnly}
+          ${authentikMiddleware}
+          reverse_proxy 127.0.0.1:${toString myConstants.services.olivetin.port}
+        '';
+      };
+
       # --- N8N (Protected from direct public access) ---
       "http://${myConstants.services.n8n.subdomain}.${domain}" = {
         extraConfig = ''

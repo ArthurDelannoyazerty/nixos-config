@@ -5,6 +5,7 @@
 {
   virtualisation.oci-containers.containers.${myConstants.services.crafty-controller.containerName} = {
     image = "registry.gitlab.com/crafty-controller/crafty-4:${myConstants.services.crafty-controller.version}";
+    autoStart = false;
     
     ports =[
       # Web UI is bound to Docker network, accessed safely via Caddy reverse proxy

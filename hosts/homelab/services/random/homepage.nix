@@ -440,6 +440,10 @@ let
             #     refreshInterval: 10000 
             #     type: whatsupdocker
             #     url: ${internalHost}:${toString myConstants.services.whats-up-docker.port}
+        - OliveTin:
+            icon: olivetin.png
+            href: https://${myConstants.services.olivetin.subdomain}.${myConstants.publicDomain}
+            description: On-Demand Services Control
         - Netdata:
             icon: netdata.png
             href: https://${myConstants.services.netdata.subdomain}.${myConstants.publicDomain}

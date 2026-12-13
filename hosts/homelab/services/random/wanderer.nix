@@ -10,6 +10,8 @@ in
 {
   virtualisation.oci-containers.containers.${myConstants.services.wanderer-search.containerName} = {
     image = "getmeili/meilisearch:${myConstants.services.wanderer-search.version}";
+    autoStart = false;
+
     ports =[ (myConstants.bind myConstants.services.wanderer-search.port) ];
     
     environmentFiles = [ secretEnvFile ];
@@ -30,6 +32,8 @@ in
 
   virtualisation.oci-containers.containers.${myConstants.services.wanderer-db.containerName} = {
     image = "flomp/wanderer-db:${myConstants.services.wanderer-db.version}";
+    autoStart = false;
+
     ports =[ (myConstants.bind myConstants.services.wanderer-db.port) ];
 
     dependsOn = [ myConstants.services.wanderer-search.containerName ];
@@ -51,6 +55,8 @@ in
 
   virtualisation.oci-containers.containers.${myConstants.services.wanderer.containerName} = {
     image = "flomp/wanderer-web:${myConstants.services.wanderer.version}";
+    autoStart = false;
+
     ports =[ "0.0.0.0:${toString myConstants.services.wanderer.port}:3000" ];
     
     dependsOn = [ myConstants.services.wanderer-db.containerName ];

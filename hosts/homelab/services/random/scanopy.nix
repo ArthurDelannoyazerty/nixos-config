@@ -9,6 +9,8 @@ in
     
     ${myConstants.services.scanopy-daemon.containerName} = {
       image = "ghcr.io/scanopy/scanopy/daemon:${myConstants.services.scanopy-daemon.version}";
+      autoStart = false;
+
       environment = {
         SCANOPY_LOG_LEVEL = "info";
         SCANOPY_SERVER_URL = "http://127.0.0.1:${toString myConstants.services.scanopy.port}";
@@ -25,6 +27,8 @@ in
 
     ${myConstants.services.scanopy-db.containerName} = {
       image = "postgres:${myConstants.services.scanopy-db.version}";
+      autoStart = false;
+
       environment = {
         POSTGRES_DB = "scanopy";
         POSTGRES_USER = "postgres";
@@ -35,6 +39,8 @@ in
 
     ${myConstants.services.scanopy.containerName} = {
       image = "ghcr.io/scanopy/scanopy/server:${myConstants.services.scanopy.version}";
+      autoStart = false;
+
       dependsOn = [ 
         myConstants.services.scanopy-db.containerName 
         myConstants.services.scanopy-daemon.containerName

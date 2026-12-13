@@ -225,12 +225,12 @@ in
           url = "http://127.0.0.1:${toString myConstants.services.n8n.port}/healthz";
           conditions = [ "[STATUS] == 200" ];
         })
-        (mkEndpoint {
-          name = "LiteLLM";
-          group = "Apps";
-          url = "http://127.0.0.1:${toString myConstants.services.litellm.port}/health/liveliness";
-          conditions = [ "[STATUS] < 400" ];
-        })
+        # (mkEndpoint {
+        #   name = "LiteLLM";
+        #   group = "Apps";
+        #   url = "http://127.0.0.1:${toString myConstants.services.litellm.port}/health/liveliness";
+        #   conditions = [ "[STATUS] < 400" ];
+        # })
         (mkEndpoint {
           name = "Marimo";
           group = "Apps";
@@ -254,11 +254,11 @@ in
             };
           };
         })
-        (mkEndpoint {
-          name = "Firefox";
-          group = "Apps";
-          url = "http://127.0.0.1:${toString myConstants.services.firefox.port}";
-        })
+        # (mkEndpoint {
+        #   name = "Firefox";
+        #   group = "Apps";
+        #   url = "http://127.0.0.1:${toString myConstants.services.firefox.port}";
+        # })
         (mkEndpoint {
           name = "Local Finance";
           group = "Apps";
@@ -271,32 +271,32 @@ in
           url = "http://127.0.0.1:${toString myConstants.services.obsidian2docmost.port}";
           conditions = [ "[STATUS] < 500" ];
         })
-        (mkEndpoint {
-          name = "Crafty Controller";
-          group = "Apps";
-          url = "https://127.0.0.1:${toString myConstants.services.crafty-controller.port}";
-          extra = {
-            client = {
-              insecure = true;
-            };
-          };
-        })
+        # (mkEndpoint {
+        #   name = "Crafty Controller";
+        #   group = "Apps";
+        #   url = "https://127.0.0.1:${toString myConstants.services.crafty-controller.port}";
+        #   extra = {
+        #     client = {
+        #       insecure = true;
+        #     };
+        #   };
+        # })
         (mkEndpoint {
           name = "RomM";
           group = "Apps";
           url = "http://127.0.0.1:${toString myConstants.services.romm.port}";
         })
-        (mkEndpoint {
-          name = "Wanderer";
-          group = "Apps";
-          url = "http://127.0.0.1:${toString myConstants.services.wanderer.port}";
-        })
-        (mkEndpoint {
-          name = "Wanderer DB";
-          group = "Apps";
-          url = "http://127.0.0.1:${toString myConstants.services.wanderer-db.port}/api/health";
-          conditions = [ "[STATUS] == 200" ];
-        })
+        # (mkEndpoint {
+        #   name = "Wanderer";
+        #   group = "Apps";
+        #   url = "http://127.0.0.1:${toString myConstants.services.wanderer.port}";
+        # })
+        # (mkEndpoint {
+        #   name = "Wanderer DB";
+        #   group = "Apps";
+        #   url = "http://127.0.0.1:${toString myConstants.services.wanderer-db.port}/api/health";
+        #   conditions = [ "[STATUS] == 200" ];
+        # })
 
         # --- MONITORING ---
         (mkEndpoint {
@@ -321,6 +321,12 @@ in
           name = "Netdata";
           group = "Monitoring";
           url = "http://127.0.0.1:${toString myConstants.services.netdata.port}/api/v1/info";
+          conditions = [ "[STATUS] == 200" ];
+        })
+        (mkEndpoint {
+          name = "OliveTin";
+          group = "Monitoring";
+          url = "http://127.0.0.1:${toString myConstants.services.olivetin.port}";
           conditions = [ "[STATUS] == 200" ];
         })
         (mkEndpoint {

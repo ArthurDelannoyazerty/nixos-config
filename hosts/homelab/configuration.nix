@@ -43,9 +43,10 @@
     ./services/monitoring/grafana.nix 
     ./services/monitoring/loki.nix
     ./services/monitoring/netdata.nix
+    ./services/monitoring/olivetin.nix
     ./services/monitoring/power-monitor.nix
     ./services/monitoring/prometheus.nix 
-    # ./services/random/scanopy.nix     # Disabled because not really useful
+    ./services/random/scanopy.nix
     ./services/monitoring/scrutiny.nix
     ./services/monitoring/whats-up-docker.nix
     
