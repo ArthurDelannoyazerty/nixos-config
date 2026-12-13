@@ -150,12 +150,6 @@ let
               type: seerr
               url: https://${myConstants.services.seerr.subdomain}.${myConstants.publicDomain}
               key: "{{HOMEPAGE_VAR_SEERR_KEY}}"
-        # - Piped:
-        #     icon: https://docs.piped.video/images/logo.svg
-        #     href: https://${myConstants.services.piped-frontend.subdomain}.${myConstants.publicDomain}
-        #     description: Requête Media
-        #     server: my-docker
-        #     container: ${myConstants.services.piped-frontend.containerName}
         - Komga:
             icon: komga.png
             href: https://${myConstants.services.komga.subdomain}.${myConstants.publicDomain}
@@ -350,13 +344,6 @@ let
             href: https://${myConstants.services.prowlarr.subdomain}.${myConstants.publicDomain}
             description: Indexers
             server: my-docker
-            container: ${myConstants.services.prowlarr.containerName}
-        # - Cobalt:
-        #     icon: https://raw.githubusercontent.com/imputnet/cobalt/refs/heads/main/web/static/favicon.png
-        #     href: https://${myConstants.services.cobalt-web.subdomain}.${myConstants.publicDomain}
-        #     description: Moteur de secours téléchargement
-        #     server: my-docker
-        #     container: ${myConstants.services.cobalt-web.containerName}
         # - Byparr:
         #     icon: https://raw.githubusercontent.com/ThePhaseless/Byparr/557152ccdcf32025b77438ab51c93f58eb284980/icon/logo-byparr.svg
         #     href: https://${myConstants.services.byparr.subdomain}.${myConstants.publicDomain}/docs

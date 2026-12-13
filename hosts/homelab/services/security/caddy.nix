@@ -434,50 +434,6 @@ in
         '';
       };
 
-      # --- COBALT WEB UI (Protected by Authentik SSO + Cloudflare PIN) ---
-      "http://${myConstants.services.cobalt-web.subdomain}.${domain}" = {
-        extraConfig = ''
-          log
-          ${privateOnly}
-          ${authentikMiddleware}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.cobalt-web.port}
-        '';
-      };
-
-      # --- COBALT API ---
-      "http://${myConstants.services.cobalt-api.subdomain}.${domain}" = {
-        extraConfig = ''
-          log
-
-          # 1. Allow the cryptographically signed tunnel stream (the video/audio download)
-          handle /tunnel* {
-            reverse_proxy 172.17.0.1:${toString myConstants.services.cobalt-api.port}
-          }
-
-          # 2. Allow CORS preflight requests from your browser
-          @options method OPTIONS
-          handle @options {
-            reverse_proxy 172.17.0.1:${toString myConstants.services.cobalt-api.port}
-          }
-
-          # 3. Allow AJAX requests originating from your Cobalt Web UI
-          @fromWebOrigin header Origin https://${myConstants.services.cobalt-web.subdomain}.${domain}
-          handle @fromWebOrigin {
-            reverse_proxy 172.17.0.1:${toString myConstants.services.cobalt-api.port}
-          }
-
-          # 4. Allow internal Docker network, host, LAN, & Tailscale (for navidrome-importer, etc.)
-          @fromInternal client_ip 127.0.0.1 172.16.0.0/12 192.168.0.0/16 10.0.0.0/8 100.64.0.0/10
-          handle @fromInternal {
-            reverse_proxy 172.17.0.1:${toString myConstants.services.cobalt-api.port}
-          }
-
-          # 5. Deny external bots trying to call POST / directly from scripts/curl
-          handle {
-            respond "Access Denied: Cobalt API is private" 403
-          }
-        '';
-      };
 
       # --- NAVIDROME IMPORTER (Playlist ingestion pipeline, Authentik-protected) ---
       "http://${myConstants.services.navidrome-importer.subdomain}.${domain}" = {
@@ -595,45 +551,7 @@ in
           }
         '';
       };
-
-      # --- PIPED FRONTEND (UI - Protected by Authentik) ---
-      "http://${myConstants.services.piped-frontend.subdomain}.${domain}" = {
-        extraConfig = ''
-          log
-          ${privateOnly}
-          ${authentikMiddleware}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.piped-frontend.port}
-        '';
-      };
-
-      # --- PIPED API (Must bypass Authentik so the JS player can reach it) ---
-      "http://${myConstants.services.piped-backend.subdomain}.${domain}" = {
-        extraConfig = ''
-          log
-          ${privateOnly}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.piped-backend.port}
-        '';
-      };
-
-      # --- PIPED PROXY (Must bypass Authentik so streams can be fetched) ---
-      "http://${myConstants.services.piped-proxy.subdomain}.${domain}" = {
-        extraConfig = ''
-          log
-          ${privateOnly}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.piped-proxy.port}
-        '';
-      };
       
-
-      # --- GLANCES (Protected from direct public access) ---
-      "http://${myConstants.services.glances.subdomain}.${domain}" = {
-        extraConfig = ''
-          log
-          ${privateOnly}
-          ${authentikMiddleware}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.glances.port}
-        '';
-      };
 
       # --- FILEBROWSER QUANTUM (Protected from direct public access) ---
       "http://${myConstants.services.filebrowser-quantum.subdomain}.${domain}" = {
@@ -712,15 +630,6 @@ in
         '';
       };
 
-      # --- UPTIME KUMA (Protected from direct public access) ---
-      "http://${myConstants.services.uptime-kuma.subdomain}.${domain}" = {
-        extraConfig = ''
-          log
-          ${privateOnly}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.uptime-kuma.port}
-        '';
-      };
-
       # --- FORGEJO (Protected from direct public access) ---
       "http://${myConstants.services.forgejo.subdomain}.${domain}" = {
         extraConfig = ''
@@ -739,25 +648,6 @@ in
         '';
       };
 
-      # --- NEXTCLOUD (Protected from direct public access) ---
-      "http://${myConstants.services.nextcloud.subdomain}.${domain}" = {
-        extraConfig = ''
-          log
-          ${privateOnly}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.nextcloud.port} {
-            header_up Host {host}
-            header_up X-Real-IP {remote}
-            header_up X-Forwarded-For {remote}
-            header_up X-Forwarded-Proto https
-          }
-          
-          # Crucial for Nextcloud desktop client discovery
-          redir /.well-known/carddav /remote.php/dav 301
-          redir /.well-known/caldav /remote.php/dav 301
-          redir /.well-known/webfinger /index.php/.well-known/webfinger 301
-          redir /.well-known/nodeinfo /index.php/.well-known/nodeinfo 301
-        '';
-      };
 
       # --- WANDERER WEB (Protected from direct public access) ---
       "http://${myConstants.services.wanderer.subdomain}.${domain}" = {

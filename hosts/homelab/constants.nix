@@ -50,27 +50,11 @@ rec {
       version = "2026.8.0";
       containerName = "authentik-worker";
     };
-    bazarr = { 
-      port = 6767; 
-      subdomain = "bazarr"; 
-    };
     byparr = {
       port = 8191;
       subdomain = "byparr";
       version = "3.0.3";
       containerName = "byparr";
-    };
-    cobalt-api = {
-      port = 9009;
-      subdomain = "cobalt-api";
-      version = "11.7.1";
-      containerName = "cobalt-api";
-    };
-    cobalt-web = {
-      port = 9010;
-      subdomain = "cobalt";
-      version = "11.7";
-      containerName = "cobalt-web";
     };
     cleanuparr = {
       port = 11011;
@@ -83,10 +67,6 @@ rec {
       subdomain = "crafty";
       version = "4.10.4";
       containerName = "crafty-controller";
-    };
-    diun = {
-      version = "4.33.0";
-      containerName = "diun";
     };
     feishin = {
       port = 9180;
@@ -127,11 +107,6 @@ rec {
       port = 3001;
       subdomain = "gatus";
     };
-    glances = {
-      port = 61208;
-      subdomain = "glances";
-      version = "4.4.1-full";
-    };
     gluetun = {
       port = 8001; 
       subdomain = "gluetun";
@@ -141,15 +116,6 @@ rec {
     grafana = {
       port = 3002;
       subdomain = "grafana";
-    };
-    headscale = {
-      port = 8080;
-      subdomain = "headscale";
-    };
-    headscale-ui = {
-      port = 9443;
-      subdomain = "headscale-ui";
-      version = "latest";
     };
     homepage = {
       port = 3000;
@@ -183,19 +149,11 @@ rec {
       version = "version-12.0ubu2604";
       containerName = "jellyfin";
     };
-    jellyseerr = { 
-      port = 5055; 
-      subdomain = "requests"; 
-    };
     komga = {
       port = 8089;
       subdomain = "komga";
       version = "1.29.1";
       containerName = "komga";
-    };
-    lidarr = { 
-      port = 8686; 
-      subdomain = "lidarr"; 
     };
     litellm = {
       port = 4000;
@@ -252,11 +210,6 @@ rec {
       port = 19999;
       subdomain = "netdata";
     };
-    nextcloud = {
-      port = 8087;
-      subdomain = "nextcloud"; 
-      version = "33-apache";
-    };
     obsidian2docmost = {
       port = 8502;
       subdomain = "obsidian2docmost";
@@ -269,41 +222,11 @@ rec {
       version = "9.3.1";
       containerName = "onlyoffice";
     };
-    paperless-ngx = {
-      port = 8000;
-      subdomain = "paperless-ngx";
-      version = "latest";
-    };
-    piped-frontend = {
-      port = 8050;
-      subdomain = "piped";
-      version = "latest";
-      containerName = "piped-frontend";
-    };
-    piped-backend = {
-      port = 8051;
-      subdomain = "pipedapi";
-      version = "latest";
-      containerName = "piped-backend";
-    };
-    piped-proxy = {
-      port = 8052;
-      subdomain = "pipedproxy";
-      version = "latest";
-      containerName = "piped-proxy";
-    };
-    piped-db = {
-      version = "15-alpine";
-      containerName = "piped-db";
-    };
     power-monitor = {
       port = 9100;
     };
     prometheus = {
       port = 9090;
-    };
-    promtail = {
-      port = 9080;
     };
     prowlarr = { 
       port = 9696; 
@@ -343,10 +266,6 @@ rec {
     romm-redis = {
       version = "7-alpine";
       containerName = "romm-redis";
-    };
-    sabnzbd = { 
-      port = 8080; 
-      subdomain = "sabnzbd"; 
     };
     scanopy = {
       port = 60072;
@@ -407,10 +326,6 @@ rec {
     tranga-db = {
       version = "17";
       containerName = "tranga-db";
-    };
-    uptime-kuma = {
-      port = 3001;
-      subdomain = "uptime-kuma";
     };
     vert = {
       subdomain = "vert";
