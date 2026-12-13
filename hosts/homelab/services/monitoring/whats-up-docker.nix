@@ -7,6 +7,8 @@
     # Internal Docker port is 3000, mapped to our constant port strictly on the docker bridge
     ports = [ "172.17.0.1:${toString myConstants.services.whats-up-docker.port}:3000" ];
     
+    dependsOn = [ "socket-proxy" ];
+    
     # Load bootstrap admin credentials
     environmentFiles = [
       "${myConstants.paths.servicesSSD}/whats-up-docker/secrets.env"
