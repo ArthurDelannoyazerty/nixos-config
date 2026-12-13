@@ -8,6 +8,8 @@ let
   authentikDump = "${dumpDir}/authentik_dump.sql";
   immichDump = "${dumpDir}/immich_dump.sql";
   rommDump = "${dumpDir}/romm_dump.sql";
+
+  gatusEnvFile = "${myConstants.paths.servicesSSD}/gatus/secrets.env";
 in
 {
   # Ensure the backup directory and secret directory exist
@@ -42,7 +44,7 @@ in
         "/var/lib/grafana"
         "/var/lib/prometheus2"
         "/var/lib/scrutiny"
-        "/var/lib/uptime-kuma"
+        "/var/lib/private/gatus"
 
         # Secrets outside the services folder
         "/var/lib/cloudflared"
@@ -111,6 +113,7 @@ in
           run =[
             "echo 'Backup finished successfully. Cleaning up dumps...'"
             "rm -f ${authentikDump} ${immichDump} ${rommDump}"
+            ". ${gatusEnvFile} && ${pkgs.curl}/bin/curl -fsS --retry 3 --max-time 10 -X POST -H \"Authorization: Bearer $GATUS_BORGMATIC_TOKEN\" \"http://127.0.0.1:${toString myConstants.services.gatus.port}/api/v1/endpoints/Backups_Borgmatic/external?success=true\""
           ];
         }
         {
@@ -118,15 +121,12 @@ in
           run =[
             "echo '🚨 Error during Borgmatic backup! Cleaning up leftover dumps...'"
             "rm -f ${authentikDump} ${immichDump} ${rommDump}"
+            ". ${gatusEnvFile} && ${pkgs.curl}/bin/curl -fsS --retry 3 --max-time 10 -X POST -H \"Authorization: Bearer $GATUS_BORGMATIC_TOKEN\" \"http://127.0.0.1:${toString myConstants.services.gatus.port}/api/v1/endpoints/Backups_Borgmatic/external?success=false&error=borgmatic_backup_failed\""
           ];
         }
       ];
 
-      hooks = {
-        uptime_kuma = {
-          push_url = "http://127.0.0.1:${toString myConstants.services.uptime-kuma.port}/api/push/HqKUlJ5X2J03UnPKgYB0vviAZfiNZO8O";
-        };
-      };
+
     };
 
   };

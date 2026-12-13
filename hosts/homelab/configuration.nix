@@ -39,6 +39,7 @@
     /* ------------------------------- MONITORING ------------------------------- */
     ./services/monitoring/alloy.nix 
     ./services/monitoring/borgmatic.nix
+    ./services/monitoring/gatus.nix
     ./services/monitoring/grafana.nix 
     ./services/monitoring/loki.nix
     ./services/monitoring/netdata.nix
@@ -46,7 +47,6 @@
     ./services/monitoring/prometheus.nix 
     # ./services/random/scanopy.nix     # Disabled because not really useful
     ./services/monitoring/scrutiny.nix
-    ./services/monitoring/uptime-kuma.nix
     ./services/monitoring/whats-up-docker.nix
     
 

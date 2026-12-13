@@ -392,14 +392,25 @@ let
                 url: ${internalHost}:${toString myConstants.services.scrutiny.port}
         - Borgmatic Backups:
             icon: mdi-database-check
-            href: https://${myConstants.services.uptime-kuma.subdomain}.${myConstants.publicDomain}/status/borg-backups
+            href: https://${myConstants.services.gatus.subdomain}.${myConstants.publicDomain}/endpoints/Backups_Borgmatic
             description: Nightly Backups
             id: borg-backups
             widget:
-                refreshInterval: 10000 
-                type: uptimekuma
-                url: ${internalHost}:${toString myConstants.services.uptime-kuma.port}
-                slug: borg-backups
+                refreshInterval: 10000
+                type: customapi
+                url: ${internalHost}:${toString myConstants.services.gatus.port}/api/v1/endpoints/Backups_Borgmatic/statuses?page=1&pageSize=1
+                mappings:
+                  - field: results.0.success
+                    label: Status
+                    format: text
+                    remap:
+                      - value: true
+                        to: "OK"
+                      - value: false
+                        to: "DOWN"
+                  - field: results.0.timestamp
+                    label: Last Run
+                    format: relativeDate
         - Power Costs:
             description: Real-time Power
             icon: mdi-lightning-bolt
@@ -417,16 +428,15 @@ let
                   label: Monthly
                   format: float
                   prefix: "€"
-        - Uptime Kuma:
-            icon: uptime-kuma.png
-            href: https://${myConstants.services.uptime-kuma.subdomain}.${myConstants.publicDomain}
-            siteMonitor: ${internalHost}:${toString myConstants.services.uptime-kuma.port}
+        - Gatus:
+            icon: gatus.png
+            href: https://${myConstants.services.gatus.subdomain}.${myConstants.publicDomain}
+            siteMonitor: ${internalHost}:${toString myConstants.services.gatus.port}
             description: Services Uptime
             widget:
-                refreshInterval: 10000 
-                type: uptimekuma
-                url: ${internalHost}:${toString myConstants.services.uptime-kuma.port}
-                slug: default 
+                refreshInterval: 10000
+                type: gatus
+                url: ${internalHost}:${toString myConstants.services.gatus.port}
             highlight:
                 down:
                     numeric:
@@ -526,31 +536,19 @@ let
 
     // --- Borgmatic Status Check ---
     function checkBorgmaticStatus() {
-        // Find the service card
         const card = document.getElementById('borg-backups');
         if (!card) {
             console.warn("[Borgmatic Check] Element with ID 'borg-backups' not found on page.");
             return;
         }
 
-        // Grabbing the overall text content to avoid targeting specific HTML tags (div vs span)
         const text = card.textContent.toUpperCase();
-        
-        // Match numbers preceding 'SITES DOWN' or 'SITE DOWN'
-        const match = text.match(/(\d+)\s*SITES?\s*DOWN/);
-        
-        if (match) {
-            const downCount = parseInt(match[1], 10);
-            console.log("[Borgmatic Check] Detected Sites Down count via regex: " + downCount);
 
-            if (downCount >= 1) {
-                console.log("[Borgmatic Check] State is FAIL. Applying red card background.");
-                card.classList.add('card-danger-bg');
-            } else {
-                card.classList.remove('card-danger-bg');
-            }
-        } else {
-            console.warn("[Borgmatic Check] 'SITES DOWN' pattern not yet rendered on the page.");
+        if (/\b(DOWN|API ERROR)\b/.test(text)) {
+            console.log("[Borgmatic Check] State is FAIL. Applying red card background.");
+            card.classList.add('card-danger-bg');
+        } else if (/\bOK\b/.test(text)) {
+            card.classList.remove('card-danger-bg');
         }
     }
 

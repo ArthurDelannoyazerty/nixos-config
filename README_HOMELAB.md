@@ -821,6 +821,14 @@ WUD_AUTH_ADMIN_PASSWORD=YourSecurePasswordHere
 
 sudo chmod 600 /var/lib/services/whats-up-docker/secrets.env
 
+## Gatus
+
+```bash
+sudo mkdir -p /var/lib/services/gatus
+sudo chmod 700 /var/lib/services/gatus
+echo "GATUS_BORGMATIC_TOKEN=$(openssl rand -hex 32)" | sudo tee /var/lib/services/gatus/secrets.env > /dev/null
+sudo chmod 600 /var/lib/services/gatus/secrets.env
+```
 
 
 # To add other services

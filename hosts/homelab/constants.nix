@@ -123,6 +123,10 @@ rec {
       version = "1.30.4";
       containerName = "freshrss";
     };
+    gatus = {
+      port = 3001;
+      subdomain = "gatus";
+    };
     glances = {
       port = 61208;
       subdomain = "glances";

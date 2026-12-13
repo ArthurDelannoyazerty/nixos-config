@@ -105,6 +105,16 @@ in
         '';
       };
 
+      # --- GATUS (Protected from direct public access) ---
+      "http://${myConstants.services.gatus.subdomain}.${domain}" = {
+        extraConfig = ''
+          log
+          ${privateOnly}
+          ${authentikMiddleware}
+          reverse_proxy 127.0.0.1:${toString myConstants.services.gatus.port}
+        '';
+      };
+
       # --- LITELLM ---
       "http://${myConstants.services.litellm.subdomain}.${domain}" = {
         extraConfig = ''
