@@ -11,16 +11,10 @@ nmcli device wifi list
 sudo nmcli device wifi connect "SSID_Name" password "Your_Password"
 ```
 
-If not available, install `git` :
-1. `sudo nano /etc/nixos/configuration.nix`
-2. Add `git` to the field `environment.systemPackages`
-3. Save, exit and type `sudo nixos-rebuild switch`
-
-You can first set up your dotfiles so the following impure flake can link them easily : https://github.com/ArthurDelannoyazerty/dotfiles (wihout executing the setup.sh, nixos is taking care of that)
-
 Then : 
 ```bash
 # Clone the repo
+nix-shell -p git
 cd ~
 git clone https://github.com/ArthurDelannoyazerty/nixos-config.git
 cd nixos-config
@@ -35,25 +29,12 @@ git add .
 git commit -m "added hardware config file" 
 
 # FIRST INSTALLATION ONLY (nh is not installed yet)
-# (--impure for the flake to link some dotfiles not to the nix store but to the give dotfile folder)
-sudo nixos-rebuild switch --flake .#nixos-perso --impure 
+sudo nixos-rebuild switch --flake .#nixos-perso 
 ```
 
 **After the first installation, you can simply use:**
 ```bash
-nh os switch . --impure
-```
-
-# Dotfiles / Config update 
-Since `nh` is configured, you don't need to specify the flake path or run as `sudo` (it will ask for your password automatically if needed).
-However you need to set `  networking.hostName = "NAME";` as the name of the flake
-
-```bash
-# To update the dotfiles input lock
-nix flake update dotfiles
-
-# To build and switch
-nh os switch . --impure
+nh os switch .
 ```
 
 # Garbage Collector
@@ -81,7 +62,7 @@ With `nh`, **builds are automatically analyzed and displayed beautifully!** `nh`
 
 If you just want to build a configuration (like the homelab) to check for errors/analyze it *without* applying it:
 ```bash
-nh os build .#nixos-homelab --impure
+nh os build .#nixos-homelab
 ```
 
 # For system update
