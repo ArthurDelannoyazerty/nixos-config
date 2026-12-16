@@ -1,4 +1,12 @@
-local colors = require("conf.colors")
+local ok, colors = pcall(dofile, (os.getenv("HOME") or "") .. "/.config/hypr/colors.lua")
+if not ok or type(colors) ~= "table" then
+  colors = {
+    primary = "rgba(d2bcfdee)",
+    accent = "rgba(4f3d74ee)",
+    inactive = "rgba(49454eaa)",
+  }
+end
+
 
 hl.config({
   general = {

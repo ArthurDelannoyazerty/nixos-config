@@ -4,7 +4,7 @@
 
 [templates.hyprland]
 input_path = '~/.config/matugen/templates/hyprland-colors.lua'
-output_path = '~/.config/hypr/conf/colors.lua'
+output_path = '~/.config/hypr/colors.lua'
 
 [templates.waybar]
 input_path = '~/.config/matugen/templates/waybar-style.css'
@@ -12,7 +12,7 @@ output_path = '~/.config/waybar/style.css'
 
 [templates.hyprlock]
 input_path = '~/.config/matugen/templates/hyprlock-colors.conf'
-output_path = '~/.config/hypr/conf/hyprlock-colors.conf'
+output_path = '~/.config/hypr/hyprlock-colors.conf'
 
 [templates.wlogout]
 input_path = '~/.config/matugen/templates/wlogout-colors.css'

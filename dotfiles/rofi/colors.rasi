@@ -1,7 +1,7 @@
 * {
-    primary: #d2bcfd;
-    background: #141218;
-    surface: #49454e;
-    text: #e7e0e8;
-    inactive: #49454e;
+    primary: #a4c9fe;
+    background: #111318;
+    surface: #43474e;
+    text: #e1e2e8;
+    inactive: #43474e;
 }

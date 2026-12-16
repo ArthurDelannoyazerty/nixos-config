@@ -1,4 +1,4 @@
-{pkgs, config, osConfig, ...}:
+{pkgs, lib, config, osConfig, ...}:
 
 let
   /* --------------------------------- Helpers -------------------------------- */
@@ -53,6 +53,8 @@ in
 
 {
   imports = [ ../../modules/home/shell.nix ];
+
+  programs.bash.initExtra = lib.mkBefore hyprlandAutoStart;
 
   /* ------------------------------ Home Manager ------------------------------ */
   home = {
@@ -351,12 +353,12 @@ in
       force = true;
     };
 
-    "hypr/keyboard.conf".text = ''
-      input {
-        kb_layout = ${osConfig.services.xserver.xkb.layout}
-        kb_variant = ${osConfig.services.xserver.xkb.variant}
-      }
-    '';
+    "hypr/keyboard.lua".text =
+      if osConfig.services.xserver.xkb.layout == "us" then ''
+        return { layout = "us,fr", variant = "intl,azerty" }
+      '' else ''
+        return { layout = "fr,us", variant = "azerty,intl" }
+      '';
 
     "hypr/capture.sh" = {
       source = link "hyprland/capture.sh";
@@ -379,8 +381,8 @@ in
     };
 
     # Rofi
-    "rofi" = {
-      source = link "rofi";
+    "rofi/config.rasi" = {
+      source = link "rofi/config.rasi";
       force = true;
     };
 
@@ -424,11 +426,6 @@ in
     };
 
     # SwayOSD
-    "swayosd/style.css" = {
-      source = link "swayosd/style.css";
-      force = true;
-    };
-
     "swayosd/config.toml" = {
       source = link "swayosd/config.toml";
       force = true;

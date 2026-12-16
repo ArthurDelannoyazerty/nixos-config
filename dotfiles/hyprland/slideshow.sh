@@ -150,7 +150,7 @@ generate_palette() {
 }
 
 reload_ui() {
-    hyprctl eval 'local c = dofile(os.getenv("HOME") .. "/.config/hypr/conf/colors.lua"); hl.config({ general = { ["col.active_border"] = c.primary, ["col.inactive_border"] = c.inactive } })' >/dev/null 2>&1 || hyprctl reload >/dev/null 2>&1 || true
+    hyprctl eval 'local c = dofile(os.getenv("HOME") .. "/.config/hypr/colors.lua"); hl.config({ general = { ["col.active_border"] = c.primary, ["col.inactive_border"] = c.inactive } })' >/dev/null 2>&1 || hyprctl reload >/dev/null 2>&1 || true    
     systemctl --user restart swayosd.service >/dev/null 2>&1 || true
     pkill dunst >/dev/null 2>&1 || true
 }

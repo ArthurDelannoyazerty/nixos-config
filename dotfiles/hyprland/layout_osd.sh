@@ -3,7 +3,7 @@
 # Wait for Hyprland to fully initialize
 sleep 2
 
-COLORS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/conf/colors.lua"
+COLORS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/colors.lua"
 DEFAULT_COLOR="rgba(d6bbfbee)"
 
 get_color() {
