@@ -1,5 +1,4 @@
-# /modules/hyprland/default.nix
-{ pkgs, inputs, ... }:
+{ pkgs, ... }:
 
 {
 
@@ -26,15 +25,8 @@
   environment.systemPackages = with pkgs; [
     waybar
     rofi
-    kitty
     hyprlock
     polkit_gnome  # authentification popup
-
-    wl-clipboard  # Clipboard support for Wayland
-    dunst         # Notification daemon
-    grim          # Screenshot tool (region)
-    slurp         # Screenshot tool (selector)
-
     wlogout
   ];
 

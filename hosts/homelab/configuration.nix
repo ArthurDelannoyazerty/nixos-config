@@ -1,9 +1,7 @@
 { pkgs, config, inputs, myConstants, ... }:
 
 {
-  imports = [
-    inputs.home-manager.nixosModules.home-manager    
-    
+  imports = [   
     /* -------------------------------- HARDWARE -------------------------------- */
     ./hardware-configuration.nix
 
@@ -83,16 +81,6 @@
 
   ];
 
-  home-manager = {
-    useGlobalPkgs = true;
-    useUserPackages = true;
-    backupFileExtension = "backup";
-    extraSpecialArgs = {
-      inherit inputs;
-      dotfilesDir = "/home/arthur/dotfiles";
-      isLocal = true;
-    };
-  };
 
   # Basic system settings
   boot.loader.systemd-boot.enable = true;
@@ -100,11 +88,8 @@
   boot.plymouth.enable = false;
 
   networking.hostName = "nixos-homelab";
-  networking.networkmanager.enable = true; 
   networking.nameservers = [ "1.1.1.1" "8.8.8.8" ];
   networking.firewall.allowedTCPPorts = [ 80 443 ];
-
-  console.keyMap = "fr";
 
   # Force Docker to use public DNS so Tailscale MagicDNS doesn't break container resolution
   virtualisation.docker.daemon.settings = {
@@ -185,10 +170,6 @@
 
   # Ensure Intel Microcode is updated (fixes low-level CPU bugs)
   hardware.cpu.intel.updateMicrocode = true;
-
-  # ETHTOOL: Explicitly disable Energy Efficient Ethernet (EEE)
-  # Note: Requires 'ethtool' in system packages
-  environment.systemPackages = [ pkgs.ethtool ];
 
   # Prevent Swap Thrashing lockups by enabling systemd-oomd
   # This kills memory-hogging apps before they lock up the entire system

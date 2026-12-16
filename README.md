@@ -116,3 +116,18 @@ Host nixos-homelab
 	User arthur
 	IdentityAgent ~/.bitwarden-ssh-agent.sock
 ```
+
+
+# To add package
+
+Rule of thumb:
+
+- All CLI packages & system services (`starship`, `bat`, `eza`, `fzf`, `ffmpeg`, `python3`, `uv`, ...) 
+	- $\Longrightarrow$  `modules/nixos/base.nix` (or `desktop.nix` / `server.nix` for special use)
+- Only user config, dotfiles & desktop GUI apps (`programs.bash`, `programs.atuin`, `xdg.configFile`, `gtk`, `obsidian`, `kdenlive`, etc.)
+	- $\Longrightarrow$  Home Manager (`modules/home/shell.nix` / `arthur-perso/home.nix`)
+- Per-machine hardware/services (GPU drivers, TLP, homelab Docker services, host overrides) 
+	- $\Longrightarrow$ `hosts/<machine>/configuration.nix`
+
+
+

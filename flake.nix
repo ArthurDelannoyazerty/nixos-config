@@ -18,11 +18,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    dotfiles = {
-      url = "github:ArthurDelannoyazerty/dotfiles";
-      flake = false;
-    };
-
     local-finance = {
       url = "github:ArthurDelannoyazerty/local-finance";
       flake = false;
@@ -115,8 +110,6 @@
             ./hosts/perso/configuration.nix
             overlaysModule
             lixModule
-            inputs.grub2-themes.nixosModules.default
-            inputs.nix-flatpak.nixosModules.nix-flatpak
           ];
         };
 
@@ -130,8 +123,6 @@
             ./hosts/portable/configuration.nix
             overlaysModule
             lixModule
-            inputs.grub2-themes.nixosModules.default
-            inputs.nix-flatpak.nixosModules.nix-flatpak
           ];
         };
 

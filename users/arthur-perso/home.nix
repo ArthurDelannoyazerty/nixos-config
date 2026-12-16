@@ -1,12 +1,10 @@
-{pkgs, config, inputs, dotfilesDir, isLocal, osConfig, ...}:
+{pkgs, config, osConfig, ...}:
 
 let
   /* --------------------------------- Helpers -------------------------------- */
-  link = path:
-    if isLocal then
-      config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/${path}"
-    else
-      "${inputs.dotfiles}/${path}";
+
+  dotfilesDir = "${config.home.homeDirectory}/nixos-config/dotfiles";
+  link = path: config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/${path}";
 
   # Auto-start if in TTY
   hyprlandAutoStart =
@@ -54,14 +52,10 @@ let
 in
 
 {
+  imports = [ ../../modules/home/shell.nix ];
+
   /* ------------------------------ Home Manager ------------------------------ */
-  programs.home-manager.enable = true;
-
   home = {
-    username = "arthur";
-    homeDirectory = "/home/arthur";
-    stateVersion = "25.05";
-
     sessionVariables = {
       SSH_AUTH_SOCK = "/home/arthur/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock";
     };
@@ -88,13 +82,10 @@ in
 
       # Applications
       unstable.obsidian
-      tailscale
       onlyoffice-desktopeditors
       kdePackages.kdenlive
       crosspipe
       motrix
-
-      bash-preexec
 
       # Hyprland
       awww
@@ -117,8 +108,6 @@ in
       lumafly
 
       # Media
-      ffmpeg
-      chromaprint
       nodejs
 
       # Celeste mod manager
@@ -141,35 +130,6 @@ in
     settings = {
       window_padding_width = 4;
       confirm_os_window_close = 0;
-    };
-  };
-
-  programs.bash = {
-    enable = true;
-
-    initExtra = ''
-      ${hyprlandAutoStart}
-
-      if [ -f "${dotfilesDir}/bash/.bashrc" ]; then
-        source "${dotfilesDir}/bash/.bashrc"
-      elif [ -f "${inputs.dotfiles}/bash/.bashrc" ]; then
-        source "${inputs.dotfiles}/bash/.bashrc"
-      fi
-
-      shopt -s histappend
-    '';
-  };
-
-  programs.atuin = {
-    enable = true;
-    enableBashIntegration = true;
-
-    settings = {
-      auto_sync = false;
-      update_check = false;
-      style = "compact";
-      inline_height = 10;
-      show_preview = true;
     };
   };
 
@@ -375,11 +335,6 @@ in
   /* -------------------------------- Dotfiles -------------------------------- */
   xdg.configFile = {
     # Shell
-    "starship.toml" = {
-      source = link "starship/starship.toml";
-      force = true;
-    };
-
     "kitty/kitty.conf" = {
       source = link "kitty/kitty.conf";
       force = true;
@@ -395,6 +350,13 @@ in
       source = link "hyprland/conf";
       force = true;
     };
+
+    "hypr/keyboard.conf".text = ''
+      input {
+        kb_layout = ${osConfig.services.xserver.xkb.layout}
+        kb_variant = ${osConfig.services.xserver.xkb.variant}
+      }
+    '';
 
     "hypr/capture.sh" = {
       source = link "hyprland/capture.sh";
@@ -417,8 +379,8 @@ in
     };
 
     # Rofi
-    "rofi/" = {
-      source = link "rofi/";
+    "rofi" = {
+      source = link "rofi";
       force = true;
     };
 

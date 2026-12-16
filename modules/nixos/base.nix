@@ -1,4 +1,4 @@
-{ pkgs, inputs, ... }:
+{ pkgs, lib, inputs, ... }:
 
 
 let 
@@ -17,10 +17,20 @@ in
   time.timeZone = "Europe/Paris";
   i18n.defaultLocale = "en_US.UTF-8";
 
+  console.useXkbConfig = true;
+  services.xserver.xkb.layout = lib.mkDefault "fr";
+  services.tailscale.enable = lib.mkDefault true;
+
   # Documentation DAG Nix config
   imports = [
-    ./architecture-dag.nix
+    inputs.home-manager.nixosModules.home-manager
   ];
+
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    backupFileExtension = "backup";
+  };
 
   # Enable networking
   networking.networkmanager.enable = true;
@@ -69,7 +79,6 @@ in
     unrar
     zip
     lm_sensors
-    networkmanager
     iw
     iwd
     jq
@@ -78,7 +87,15 @@ in
     direnv
     devenv
     commaWithDb     # comma wrapper 
-    
+
+    ffmpeg
+    chromaprint
+    bash-preexec
+
+    python3 
+    uv
+
+    lazydocker
     lazyjournal
 
     tree
@@ -89,6 +106,8 @@ in
     eza  
     fzf 
   ];
+
+  virtualisation.docker.enable = true;
 
   programs.gdk-pixbuf.modulePackages = [ pkgs.librsvg ];
 

@@ -12,8 +12,6 @@
     };
   };
 
-  # Tailscale: The easiest way to access your homelab securely from anywhere
-  services.tailscale.enable = true;
   networking.firewall.checkReversePath = "loose";
   networking.firewall.allowedTCPPorts = [ 22 ];
   networking.firewall.trustedInterfaces = [ "tailscale0" "docker0" ];
@@ -36,7 +34,6 @@
     parted        # Disk partitioning
 
     # Container Management
-    lazydocker    # Terminal UI for Docker (VERY useful)
     ctop          # Top-like interface for container metrics
 
     # Media/GPU debugging
