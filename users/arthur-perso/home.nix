@@ -386,6 +386,11 @@ in
       force = true;
     };
 
+    "rofi/rofi-applets" = {
+      source = link "rofi/rofi-applets";
+      force = true;
+    };
+
     # Waybar
     "waybar/config.jsonc" = {
       source = link "waybar/config.jsonc";
