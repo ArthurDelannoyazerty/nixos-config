@@ -6,7 +6,6 @@
 
     ../../modules/nixos/base.nix
     ../../modules/nixos/desktop.nix
-    ../../modules/dev
     ../../modules/gaming
     ../../modules/gaming/minecraft.nix
     ../../modules/random/antares.nix

@@ -1,21 +1,5 @@
 {
   "nodes": {
-    "dotfiles": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796231833,
-        "narHash": "sha256-o5acWY76n/e4+jPS3j4g12JnU9IuJDECUhr3VQTZvZg=",
-        "owner": "ArthurDelannoyazerty",
-        "repo": "dotfiles",
-        "rev": "ad1965d60b43f02563a41b845dfd69960394f9eb",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ArthurDelannoyazerty",
-        "repo": "dotfiles",
-        "type": "github"
-      }
-    },
     "grub2-themes": {
       "inputs": {
         "nixpkgs": "nixpkgs"
@@ -156,7 +140,6 @@
     },
     "root": {
       "inputs": {
-        "dotfiles": "dotfiles",
         "grub2-themes": "grub2-themes",
         "home-manager": "home-manager",
         "local-finance": "local-finance",

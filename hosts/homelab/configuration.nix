@@ -9,8 +9,6 @@
     ../../modules/nixos/base.nix
     ../../modules/nixos/server.nix
 
-    ../../modules/dev
-
     /* ---------------------------------- MEDIA --------------------------------- */
     ./services/media/ariang.nix
     ./services/media/byparr.nix
