@@ -1,0 +1,62 @@
+@define-color primary {{colors.primary.default.hex}};
+@define-color primary-container {{colors.primary_container.default.hex}};
+@define-color background {{colors.background.default.hex}};
+@define-color text {{colors.on_background.default.hex}};
+@define-color accent {{colors.tertiary.default.hex}};
+
+* {
+    border: none;
+    border-radius: 0px;
+    font-family: "Iosevka Nerd Font Mono", monospace;
+    font-weight: bold;
+    font-size: 14px;
+    min-height: 0;
+    margin: 0px;
+    padding: 0px;
+}
+
+window#waybar {
+    background: transparent;
+}
+
+.modules-left,
+.modules-right {
+    background-color: @background;
+    padding: 0px 8px;
+    border-radius: 0px;
+}
+
+#clock,
+#workspaces,
+#tray,
+#network,
+#pulseaudio,
+#battery {
+    background-color: transparent;
+    color: @text;
+    padding: 4px 10px;
+    margin: 0px;
+    border-radius: 0px;
+}
+
+#workspaces button {
+    color: @text;
+    padding: 0px 8px;
+    background-color: transparent;
+    border-radius: 0px;
+}
+
+#workspaces button.active {
+    background-color: @primary;
+    color: @background;
+}
+
+#workspaces button:hover {
+    background-color: @accent;
+    color: @background;
+}
+
+#battery.critical:not(.charging) {
+    background-color: #f38ba8;
+    color: #11111b;
+}

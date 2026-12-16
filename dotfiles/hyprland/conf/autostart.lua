@@ -1,0 +1,13 @@
+hl.on("hyprland.start", function()
+  hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+  hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+  hl.exec_cmd("systemctl --user restart swayosd.service")
+  hl.exec_cmd("waybar")
+  hl.exec_cmd("~/.config/hypr/slideshow.sh --with-loop")
+  hl.exec_cmd("nm-applet --indicator")
+  hl.exec_cmd("hyprlock")
+  hl.exec_cmd("easyeffects -w")
+  hl.exec_cmd("~/.config/hypr/layout_osd.sh")
+  hl.exec_cmd("udiskie")
+end)
+

@@ -1,0 +1,65 @@
+{
+    "layer": "bottom",
+    "position": "top",
+    "mod": "dock",
+    "exclusive": true,
+    "passthrough": false,
+    "gtk-layer-shell": true,
+    "reload_style_on_change": true,
+    "height": 30,
+    
+    "modules-left": [
+        "clock",
+        "hyprland/workspaces"
+    ],
+    
+    "modules-center": [],
+    
+    "modules-right": [
+        "tray",
+        "network",
+        "pulseaudio",
+        "battery"
+    ],
+
+    "hyprland/workspaces": {
+        "disable-scroll": true,
+        "all-outputs": true,
+        "on-click": "activate"
+    },
+    
+    "tray": {
+        "icon-size": 14,
+        "spacing": 10
+    },
+    
+    "clock": {
+        "format": " {:%H:%M  %d/%m/%Y}",
+        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
+    },
+    
+    "pulseaudio": {
+        "format": "{icon} {volume}%",
+        "format-muted": " Muted",
+        "on-click": "env XDG_CONFIG_HOME=~/.config/rofi/rofi-applets rofi-pulse-select sink",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "scroll-step": 5,
+        "format-icons": {
+            "default": ["", "", ""]
+        }
+    },
+    
+    "network": {
+        "format-wifi": "{icon} {signalStrength}%",
+        "format-ethernet": " Wired",
+        "format-disconnected": "⚠ Offline",
+        "on-click": "env XDG_CONFIG_HOME=~/.config/rofi/rofi-applets rofi-network-manager",
+        "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"]
+    },
+    
+    "battery": {
+        "format": "{icon} {capacity}%",
+        "format-charging": " {capacity}%",
+        "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
+    }
+}

@@ -1,0 +1,37 @@
+window {
+    padding: 12px 18px;
+    background-color: {{colors.background.default.hex}};
+    border: 1px solid {{colors.primary.default.hex}};
+    border-radius: 0;
+    box-shadow: none;
+}
+
+#osd {
+    margin: 0;
+}
+
+image {
+    color: {{colors.on_background.default.hex}};
+}
+
+label {
+    color: {{colors.on_background.default.hex}};
+    font-family: "Iosevka Nerd Font Mono", monospace;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+progress {
+    min-height: 8px;
+    border-radius: 0;
+    background-color: {{colors.surface_variant.default.hex}};
+}
+
+progress > trough > progress {
+    background-color: {{colors.primary.default.hex}};
+    border-radius: 0;
+}
+
+progress.overdrive > trough > progress {
+    background-color: {{colors.error.default.hex}};
+}
