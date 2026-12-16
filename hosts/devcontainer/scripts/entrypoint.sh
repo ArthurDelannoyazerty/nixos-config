@@ -24,9 +24,8 @@ mkdir -p \
 
 chmod 700 "$XDG_RUNTIME_DIR"
 
-# Clone on first boot, git pull on subsequent boots.
-# Failure is non-fatal: an internet outage must not prevent VS Code attaching.
-devcontainer-sync-dotfiles || true
+ln -sfn /etc/devcontainer/dotfiles/bash/.bashrc "$HOME/.bashrc"
+ln -sfn /etc/devcontainer/dotfiles/starship/starship.toml "$HOME/.config/starship.toml"
 
 # Container-specific defaults that are not personal dotfiles.
 if [[ ! -e "$HOME/.config/atuin/config.toml" ]]; then
@@ -40,16 +39,6 @@ fi
 nix path-info "$DEVCONTAINER_ROOT" >/dev/null
 
 touch /tmp/devcontainer-ready
-
-# Bootstrap OpenCode asynchronously.
-if [[ "${DEVCONTAINER_INSTALL_OPENCODE:-1}" == "1" ]]; then
-    (
-        install-opencode \
-            </dev/null \
-            >>"$HOME/.local/state/opencode-install.log" \
-            2>&1 &
-    )
-fi
 
 if [[ $# == 0 ]]; then
   set -- /bin/sleep infinity

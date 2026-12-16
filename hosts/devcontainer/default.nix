@@ -18,11 +18,8 @@ let
 
   entrypoint = mkScript "devcontainer-entrypoint" ./scripts/entrypoint.sh;
   seedNix = mkScript "devcontainer-seed-nix" ./scripts/seed-nix.sh;
-  syncDotfiles = mkScript "devcontainer-sync-dotfiles" ./scripts/sync-dotfiles.sh;
-  installExtensions = mkScript "devcontainer-install-extensions" ./scripts/install-extensions.sh;
   doctor = mkScript "devcontainer-doctor" ./scripts/doctor.sh;
   withGpuLibs = mkScript "devcontainer-with-gpu-libs" ./scripts/with-gpu-libs.sh;
-  installOpencode = mkScript "install-opencode" ./scripts/install-opencode.sh;
 
   # Daily-use tools. Larger toolchains can be installed into the persistent
   # Nix profile or supplied by individual project flakes.
@@ -92,9 +89,6 @@ let
     # Your tooling
     entrypoint
     seedNix
-    syncDotfiles
-    installExtensions
-    installOpencode
     doctor
     withGpuLibs
     nvitop
@@ -131,6 +125,14 @@ let
     }];
   });
 
+  devcontainerDotfiles = lib.fileset.toSource {
+    root = ../../dotfiles;
+    fileset = lib.fileset.unions [
+      ../../dotfiles/bash
+      ../../dotfiles/starship
+    ];
+  };
+
   # Real directories at the root, with deliberately selected symlinks.
   # Everything referenced by the image environment must be in this closure:
   # the init container copies this one root and Nix discovers its dependencies.
@@ -143,6 +145,7 @@ let
     ln -s ${pkgs.bashInteractive}/bin/bash "$out/usr/bin/bash"
     ln -s ${pkgs.bashInteractive}/bin/bash "$out/usr/bin/sh"
     ln -s ${pkgs.glibc.bin}/bin/ldd "$out/bin/ldd"
+    ln -s ${devcontainerDotfiles} "$out/etc/devcontainer/dotfiles"
     # VS Code's prerequisite checker probes these exact paths when ldconfig
     # is absent. Expose the real libraries; do not fake a NixOS ID or skip checks.
     # Loading is still handled by nix-ld, not a broad global library symlink farm.
@@ -216,7 +219,7 @@ ATUIN
         "LOGNAME=arthur"
         "HOME=/home/arthur"
         "SHELL=/bin/bash"
-        "PATH=/home/arthur/.opencode/bin:/home/arthur/.local/bin:/home/arthur/.nix-profile/bin:/home/arthur/.local/state/nix/profile/bin:/home/arthur/.local/state/nix/profiles/profile/bin:/bin:/usr/bin:/usr/local/bin"
+        "PATH=/home/arthur/.local/bin:/home/arthur/.nix-profile/bin:/home/arthur/.local/state/nix/profile/bin:/home/arthur/.local/state/nix/profiles/profile/bin:/bin:/usr/bin:/usr/local/bin"
         "XDG_CONFIG_HOME=/home/arthur/.config"
         "XDG_CACHE_HOME=/home/arthur/.cache"
         "XDG_STATE_HOME=/home/arthur/.local/state"

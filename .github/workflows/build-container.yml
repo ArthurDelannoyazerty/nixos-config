@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - "hosts/devcontainer/**"
+      - "dotfiles/bash/**"
+      - "dotfiles/starship/**"
       - "!hosts/devcontainer/k8s/**"
       - "!hosts/devcontainer/README_DEVCONTAINER.md"
       - "flake.nix"
@@ -111,9 +113,7 @@ jobs:
           home="$RUNNER_TEMP/devcontainer-home"
           nix_volume="$RUNNER_TEMP/devcontainer-nix"
 
-          mkdir -p \
-            "$home/dotfiles" \
-            "$nix_volume"
+          mkdir -p "$home" "$nix_volume"
 
           sudo chown -R 999:999 \
             "$home" \
@@ -137,7 +137,6 @@ jobs:
 
           docker run --rm \
             --network none \
-            --env DEVCONTAINER_INSTALL_OPENCODE=0 \
             --user 999:999 \
             --read-only \
             --tmpfs /tmp:rw,nosuid,nodev,mode=1777 \
@@ -158,9 +157,11 @@ jobs:
               nix --version
               nix path-info "$DEVCONTAINER_ROOT" >/dev/null
 
-              command -v devcontainer-sync-dotfiles >/dev/null
-              command -v devcontainer-install-extensions >/dev/null
               command -v devcontainer-doctor >/dev/null
+              command -v direnv >/dev/null
+              command -v atuin >/dev/null
+              command -v starship >/dev/null
+
 
               # Verify that the user profile is writable without downloading
               # another package from the internet.

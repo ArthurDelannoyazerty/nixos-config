@@ -10,11 +10,6 @@ BACKUP_DIR="$HOME/.dotfiles_backup"
 declare -A SYMLINK_MAP=(
   ["bash/.bashrc"]=".bashrc"
   ["starship/starship.toml"]=".config/starship.toml"
-  ["code/settings.json"]=".config/Code/User/settings.json"
-  ["code/keybindings.json"]=".config/Code/User/keybindings.json"
-  ["code/launch.json"]=".config/Code/User/launch.json"
-  ["vibe/config.toml"]=".vibe/config.toml"
-  ["opencode/opencode.jsonc"]=".config/opencode/opencode.jsonc"
 )
 
 echo "🚀 Starting dotfiles setup..."
