@@ -130,4 +130,8 @@ Rule of thumb:
 	- $\Longrightarrow$ `hosts/<machine>/configuration.nix`
 
 
+# Nix Import Architecture
 
+```bash
+python scripts/nix-architecture.py
+```
