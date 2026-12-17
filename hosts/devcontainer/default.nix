@@ -58,6 +58,7 @@ let
     nodejs
     patchelf
     docker
+    kubectl
 
     # Data / structured text
     jq
