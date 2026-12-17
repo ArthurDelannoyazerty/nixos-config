@@ -90,7 +90,6 @@ in
 
     ffmpeg
     chromaprint
-    bash-preexec
 
     python3 
     uv

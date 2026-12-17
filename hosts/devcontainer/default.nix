@@ -77,7 +77,6 @@ let
     direnv
     nix-direnv
     devenv
-    bash-preexec
     starship
     atuin
     tmux
@@ -159,6 +158,11 @@ let
     ln -s ${pkgs.iana-etc}/etc/protocols "$out/etc/protocols"
     ln -s ${registry} "$out/etc/nix/registry.json"
 
+    cat > "$out/etc/profile" <<'PROFILE'
+if [ -n "${BASH_VERSION:-}" ] && [ -f "$HOME/.bashrc" ]; then
+  . "$HOME/.bashrc"
+fi
+PROFILE
     cat > "$out/etc/passwd" <<'PASSWD'
 root:x:0:0:root:/root:/bin/bash
 arthur:x:999:999:Arthur:/home/arthur:/bin/bash

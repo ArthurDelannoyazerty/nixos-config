@@ -1,6 +1,6 @@
 # ==============================================================================
 #  UNIVERSAL BASHRC
-#  Optimized for NixOS, Dev Containers, and Standard Linux
+#  Optimized for NixOS, Dev Containers, Classic Containers, and Standard Linux
 # ==============================================================================
 
 # 1. Exit early if not running interactively
@@ -9,21 +9,15 @@
 
 # 2. Path Setup (Crucial for User-installed binaries)
 # ------------------------------------------------------------------------------
-# Ensure .local/bin is in PATH for starship and other tools
-if [ -d "$HOME/.local/bin" ]; then
+prepend_path() {
     case ":$PATH:" in
-        *":$HOME/.local/bin:"*) ;;
-        *) export PATH="$HOME/.local/bin:$PATH" ;;
+        *":$1:"*) ;;
+        *) export PATH="$1:$PATH" ;;
     esac
-fi
+}
 
-# Add .atuin/bin (default install location for atuin)
-if [ -d "$HOME/.atuin/bin" ]; then
-    case ":$PATH:" in
-        *":$HOME/.atuin/bin:"*) ;;
-        *) export PATH="$HOME/.atuin/bin:$PATH" ;;
-    esac
-fi
+[ -d "$HOME/.local/bin" ] && prepend_path "$HOME/.local/bin"
+[ -d "$HOME/.atuin/bin" ] && prepend_path "$HOME/.atuin/bin"
 
 # 3. History & Shell Options
 # ------------------------------------------------------------------------------
@@ -33,13 +27,13 @@ shopt -s histappend
 # Save multi-line commands as one command
 shopt -s cmdhist
 
+# Update window size after each command (good for containers)
+shopt -s checkwinsize
+
 # Huge history size
 HISTSIZE=50000
 HISTFILESIZE=100000
 HISTCONTROL=ignoreboth:erasedups
-
-# Update window size after each command (good for containers)
-shopt -s checkwinsize
 
 # 4. Universal Aliases (Only if command exists)
 # ------------------------------------------------------------------------------
@@ -47,30 +41,27 @@ shopt -s checkwinsize
 exists() { command -v "$1" >/dev/null 2>&1; }
 
 # Color support for ls and grep
-if ls --color -d . >/dev/null 2>&1; then
+if ls --color=auto -d . >/dev/null 2>&1; then
     alias ls='ls --color=auto'
     alias grep='grep --color=auto'
 fi
 
-# Standard aliases
-alias ll='ls -alFhv --group-directories-first'
+if ls --group-directories-first -d . >/dev/null 2>&1; then
+    alias ll='ls -alFh --group-directories-first'
+else
+    alias ll='ls -alFh'
+fi
+
 alias l='ls -CF'
 alias la='ls -A'
 
-# Tool overrides (safety checks)
 exists btop   && alias btop='btop --force-utf'
 exists nvitop && alias nvitop='nvitop --colorful --interval 1'
-exists bat    && alias cat='bat --style=plain --paging=never' # Use bat as cat if available
-exists eza    && alias ls='eza --icons' # Use eza instead of ls if available
+exists bat    && alias cat='bat --style=plain --paging=never'
+exists eza    && alias ls='eza --icons'
 exists eza    && alias ll='eza -al --icons --group-directories-first'
 
-# Safety
-# alias cp='cp -i'
-# alias mv='mv -i'
-# alias rm='rm -i'
-
-# SSH Agent Bitwarden
-# Smart Bitwarden SSH Agent Detection (Flatpak vs Native)
+# Smart Bitwarden SSH Agent Detection (only when socket or desktop install exists)
 if [ -z "${SSH_AUTH_SOCK:-}" ]; then
     if [ -S "$HOME/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock" ]; then
         # 1. Active Flatpak socket found
@@ -81,48 +72,45 @@ if [ -z "${SSH_AUTH_SOCK:-}" ]; then
     elif [ -d "$HOME/.var/app/com.bitwarden.desktop" ]; then
         # 3. Fallback for Flatpak systems (before Bitwarden starts)
         export SSH_AUTH_SOCK="$HOME/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock"
-    else
+    elif [ -d "$HOME/.config/Bitwarden" ]; then
         # 4. Fallback for Native Linux systems
         export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
     fi
 fi
 
-# 5. Python & Environment
+# 5. Python Virtual Environments
 # ------------------------------------------------------------------------------
-# Auto-activate Python Virtual Environments (.venv)
-if [ -z "$VIRTUAL_ENV" ] && [ -f ".venv/bin/activate" ]; then
+if [ -z "${VIRTUAL_ENV:-}" ] && [ -f ".venv/bin/activate" ]; then
     source ".venv/bin/activate"
-fi
-
-# Load .env file automatically if present
-if [ -f .env ]; then
-    export $(grep -v '^#' .env | xargs) 2>/dev/null
 fi
 
 # 6. Functions
 # ------------------------------------------------------------------------------
-# Ports function (Robust version)
 ports() {
     if ! exists ss || ! exists awk; then
         echo "Error: 'ss' or 'awk' is missing. Cannot list ports."
         return 1
     fi
 
-    local port_data
-    # Determine column width dynamically or fallback
     local width=75
-    local separator=$(printf "%${width}s" "" | tr ' ' '-')
+    local separator
+    separator=$(printf "%${width}s" "" | tr ' ' '-')
 
     # Header
     printf "%-8s %-8s %-20s %-${width}s %s\n" "PORT" "PID" "PROCESS" "EXECUTABLE" "CWD"
     printf "%-8s %-8s %-20s %s %s\n" "----" "---" "-------" "$separator" "---"
 
     ss -lntp | awk -v width="$width" '
-        NR > 1 && match($0, /users:\(\("([^"]+)",pid=([0-9]+)/, m) {
-            pid = m[2]; name = m[1];
-            split($4, a, ":"); port = a[length(a)];
-            
-            # Read symlinks (safely ignoring errors)
+        NR > 1 && match($0, /users:\(\("[^"]+",pid=[0-9]+/) {
+            proc = substr($0, RSTART, RLENGTH);
+            sub(/^users:\(\("/, "", proc);
+            split(proc, m, "\"");
+            name = m[1];
+            pid = m[2];
+            sub(/^,pid=/, "", pid);
+            split($4, a, ":");
+            port = a[length(a)];
+
             cmd_exe = "readlink -f /proc/" pid "/exe 2>/dev/null";
             if ((cmd_exe | getline exe) <= 0) exe = "N/A";
             close(cmd_exe);
@@ -132,66 +120,64 @@ ports() {
             close(cmd_cwd);
 
             # Truncate path if too long
-            if (length(exe) > width) exe = substr(exe, 1, width-3) "...";
+            if (length(exe) > width) exe = substr(exe, 1, width - 3) "...";
 
-            printf "%-8s %-8s %-20s %-"width"s %s\n", port, pid, name, exe, cwd;
+            printf "%-8s %-8s %-20s %-" width "s %s\n", port, pid, name, exe, cwd;
         }
     ' | sort -n
 }
 
-# 7. Prompt Configuration (Starship > Default)
+# 7. Auto-Bootstrap Missing CLI Tools (Non-NixOS / Classic Containers)
 # ------------------------------------------------------------------------------
-# Check if starship is installed; if not, try to install it locally
-if ! exists starship; then
-    if exists curl; then
-        # Ensure target dir exists
-        mkdir -p "$HOME/.local/bin"
-        
-        # Install without sudo
-        # echo "Starship not found. Installing to ~/.local/bin..."
-        curl -sS https://starship.rs/install.sh | sh -s -- -b "$HOME/.local/bin" >/dev/null 2>&1
-        
-        # Refresh hash map so shell finds the new command immediately
+_bashrc_fail_marker="/tmp/.bashrc-bootstrap-failed-${UID:-$(id -u)}"
+
+if { ! exists starship || ! exists direnv; } && exists curl && [ ! -f "$_bashrc_fail_marker" ]; then
+    if mkdir -p "$HOME/.local/bin" 2>/dev/null && [ -w "$HOME/.local/bin" ]; then
+        prepend_path "$HOME/.local/bin"
+
+        if ! exists direnv; then
+            bin_path="$HOME/.local/bin" curl -sfL --connect-timeout 2 --max-time 15 \
+                https://direnv.net/install.sh | bash >/dev/null 2>&1 \
+                || touch "$_bashrc_fail_marker"
+        fi
+
+        if ! exists starship; then
+            curl -fsSL --connect-timeout 2 --max-time 15 \
+                https://starship.rs/install.sh | sh -s -- -y -b "$HOME/.local/bin" >/dev/null 2>&1 \
+                || touch "$_bashrc_fail_marker"
+        fi
+
         hash -r
     fi
 fi
+unset _bashrc_fail_marker
 
-if exists starship; then
-    eval "$(starship init bash)"
-else
-    # Fallback if installation failed (no curl, no internet, etc.)
-    export PS1="\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ "
-fi
-
-# 8. Command Not Found Hook (Optional)
+# 8. Command Not Found Hook (Optional, Arch pkgfile)
 # ------------------------------------------------------------------------------
 if [ -f /usr/share/doc/pkgfile/command-not-found.bash ]; then
     source /usr/share/doc/pkgfile/command-not-found.bash
 fi
 
-# 9. Atuin History (Smart Loading)
+# 9. Shell Integrations (Order matters: direnv -> starship -> atuin)
 # ------------------------------------------------------------------------------
-if exists atuin && [ -z "${ATUIN_SESSION:-}" ] && [[ :$SHELLOPTS: =~ :(vi|emacs): ]]; then
-    # Load bash-preexec only if it isn't already loaded
-    if [ -z "${bash_preexec_imported:-}" ] && [ -z "${__bp_imported:-}" ]; then
-        if [ -f "/etc/profiles/per-user/$USER/share/bash/bash-preexec.sh" ]; then
-            source "/etc/profiles/per-user/$USER/share/bash/bash-preexec.sh"
-        elif [ -f "$HOME/.nix-profile/share/bash/bash-preexec.sh" ]; then
-            source "$HOME/.nix-profile/share/bash/bash-preexec.sh"
-        else
-            if [ ! -f "$HOME/.bash-preexec.sh" ] && exists curl; then
-                curl -fsSL https://raw.githubusercontent.com/rcaloras/bash-preexec/master/bash-preexec.sh -o "$HOME/.bash-preexec.sh"
-            fi
-            if [ -f "$HOME/.bash-preexec.sh" ]; then
-                source "$HOME/.bash-preexec.sh"
-            fi
-        fi
-    fi
-
-    # Initialize Atuin (Atuin >= 18.18 also bundles bash-preexec if none was loaded)
-    eval "$(atuin init bash)"
+# 1) direnv first so env changes are visible when starship renders the prompt
+if exists direnv && ! declare -F _direnv_hook >/dev/null 2>&1; then
+    eval "$(direnv hook bash)"
 fi
 
+# 2) starship prompt (with clean fallback)
+if exists starship; then
+    if ! declare -F starship_precmd >/dev/null 2>&1; then
+        eval "$(starship init bash)"
+    fi
+else
+    export PS1="\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ "
+fi
+
+# 3) atuin last (Atuin >= 18.18 bundles bash-preexec automatically)
+if exists atuin && [[ :$SHELLOPTS: =~ :(vi|emacs): ]] && ! declare -F __atuin_history >/dev/null 2>&1; then
+    eval "$(atuin init bash)"
+fi
 
 # ---------------------------------------------------------------------------- #
 #                                 HELP FUNCTION                                #
@@ -242,7 +228,7 @@ h() {
         echo -e "\n\033[1;32m💡 Pro Tip:\033[0m Contextual tools gracefully hide themselves when you leave their directory!"
         return
     fi
-    
+
     # ---------------------------------------------------------
     # DATA DEFINITION
     # Format:  domain:command:Short description of the command
@@ -295,6 +281,7 @@ tools:bat:A cat clone with syntax highlighting
 tools:eza:A modern replacement for the ls command
 tools:fzf:Command-line fuzzy finder
 tools:tree:Display directories as trees
+tools:direnv:Load/unload directory environments (.envrc)
 fonts:fc-list:List all available fonts on the system
 fonts:fc-match:Match and display the closest font
 shortcuts:Super + Enter:Open Kitty terminal
@@ -303,10 +290,12 @@ shortcuts:Super + Shift + S:Take a screenshot with grim/slurp
 "
 
     # Remove empty lines
-    local clean_data=$(echo "$raw_data" | grep -v '^\s*$')
-    
+    local clean_data
+    clean_data=$(echo "$raw_data" | grep -v '^\s*$')
+
     # Extract domains, preserving their first-seen order
-    local domains=$(echo "$clean_data" | awk -F':' '{if (!seen[$1]++) print $1}')
+    local domains
+    domains=$(echo "$clean_data" | awk -F':' '{if (!seen[$1]++) print $1}')
 
     # Helper function to print the table for a specific domain
     print_domain() {
@@ -314,45 +303,37 @@ shortcuts:Super + Shift + S:Take a screenshot with grim/slurp
         echo -e "\n\033[1;34m=== $d ===\033[0m"
         printf "\033[1m %s | %-18s | %s\033[0m\n" "OK" "Command" "Description"
         echo "----+--------------------+--------------------------------------------------"
-        
-        # Awk filters the domain, while the bash loop performs the live `command -v` check
+
         echo "$clean_data" | awk -F':' -v dom="$d" 'tolower($1) == tolower(dom)' | while IFS=":" read -r dom cmd desc; do
             local icon="❌"
             if [ "$dom" = "shortcuts" ]; then
-                icon="⚡" # Neutral icon for shortcuts since they are not binaries
+                icon="⚡"
             elif command -v "$cmd" >/dev/null 2>&1; then
                 icon="✅"
             fi
-            
-            # Print the formatted row with the emoji status
             printf " %s | \033[36m%-18s\033[0m | %s\n" "$icon" "$cmd" "$desc"
         done
     }
 
     if [ -z "$target_domain" ]; then
-        # NO ARGUMENT: Print everything
         for d in $domains; do
             print_domain "$d"
         done
-        
-        # Print list of available domains at the end
+
         echo -e "\n\033[1;33m>>> Available Domains:\033[0m"
         echo "starship, $(echo "$domains" | paste -sd, - | sed 's/,/, /g')"
-        
     else
-        # DOMAIN PROVIDED: Check if it exists (case-insensitive)
-        local matched_domain=$(echo "$domains" | grep -i "^$target_domain$")
-        
+        local matched_domain
+        matched_domain=$(echo "$domains" | grep -i "^$target_domain$")
+
         if [ -z "$matched_domain" ]; then
             echo -e "\n\033[31mError: Domain '$target_domain' not found.\033[0m"
             echo -e "\n\033[1;33m>>> Available Domains:\033[0m"
             echo "starship, $(echo "$domains" | paste -sd, - | sed 's/,/, /g')"
         else
-            # Print just the requested domain
             print_domain "$matched_domain"
         fi
     fi
 
-    # ALWAYS display the tldr hint at the very bottom
-    echo -e "\n\033[1;32m💡 Hint:\033[0m Use \033[1;37mtldr <command>\033"
+    echo -e "\n\033[1;32m💡 Hint:\033[0m Use \033[1;37mtldr <command>\033[0m"
 }

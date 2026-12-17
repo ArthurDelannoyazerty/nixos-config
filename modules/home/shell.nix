@@ -1,5 +1,5 @@
 # /modules/home/shell.nix
-{ pkgs, config, lib, ... }:
+{ config, ... }:
 
 let
   dotfilesDir = "${config.home.homeDirectory}/nixos-config/dotfiles";
@@ -15,6 +15,7 @@ in
   programs.bash = {
     enable = true;
 
+    # Single source of truth: all shell setup lives in dotfiles/bash/.bashrc
     initExtra = ''
       if [ -f "${dotfilesDir}/bash/.bashrc" ]; then
         source "${dotfilesDir}/bash/.bashrc"
@@ -24,7 +25,7 @@ in
 
   programs.atuin = {
     enable = true;
-    enableBashIntegration = true;
+    enableBashIntegration = false; # Initialized in dotfiles/bash/.bashrc
 
     settings = {
       auto_sync = false;
@@ -33,6 +34,13 @@ in
       inline_height = 10;
       show_preview = true;
     };
+  };
+
+  programs.direnv = {
+    enable = true;
+    enableBashIntegration = false; # Initialized in dotfiles/bash/.bashrc
+    nix-direnv.enable = true;
+    config.global.load_dotenv = true;
   };
 
   xdg.configFile."starship.toml" = {
