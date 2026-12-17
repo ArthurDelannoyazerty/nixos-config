@@ -41,6 +41,12 @@ in
     enableBashIntegration = false; # Initialized in dotfiles/bash/.bashrc
     nix-direnv.enable = true;
     config.global.load_dotenv = true;
+
+    stdlib = ''
+      if command -v devenv >/dev/null 2>&1; then
+        eval "$(devenv direnvrc)"
+      fi
+    '';
   };
 
   xdg.configFile."starship.toml" = {

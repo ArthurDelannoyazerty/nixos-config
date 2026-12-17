@@ -161,8 +161,21 @@ fi
 # 9. Shell Integrations (Order matters: direnv -> starship -> atuin)
 # ------------------------------------------------------------------------------
 # 1) direnv first so env changes are visible when starship renders the prompt
-if exists direnv && ! declare -F _direnv_hook >/dev/null 2>&1; then
-    eval "$(direnv hook bash)"
+if exists direnv; then
+    _direnv_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/direnv"
+    if [ ! -e "$_direnv_cfg/direnv.toml" ]; then
+        mkdir -p "$_direnv_cfg" 2>/dev/null &&
+        printf '[global]\nload_dotenv = true\n' > "$_direnv_cfg/direnv.toml" 2>/dev/null
+    fi
+    if [ ! -e "$_direnv_cfg/direnvrc" ] && exists devenv; then
+        mkdir -p "$_direnv_cfg" 2>/dev/null &&
+        printf 'if command -v devenv >/dev/null 2>&1; then\n  eval "$(devenv direnvrc)"\nfi\n' > "$_direnv_cfg/direnvrc" 2>/dev/null
+    fi
+    unset _direnv_cfg
+
+    if ! declare -F _direnv_hook >/dev/null 2>&1; then
+        eval "$(direnv hook bash)"
+    fi
 fi
 
 # 2) starship prompt (with clean fallback)

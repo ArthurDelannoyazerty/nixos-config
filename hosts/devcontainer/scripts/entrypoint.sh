@@ -36,6 +36,10 @@ if [[ ! -e "$HOME/.config/direnv/direnvrc" ]]; then
   cp /etc/devcontainer/direnvrc "$HOME/.config/direnv/direnvrc"
 fi
 
+if [[ ! -e "$HOME/.config/direnv/direnv.toml" ]]; then
+  cp /etc/devcontainer/direnv.toml "$HOME/.config/direnv/direnv.toml"
+fi
+
 nix path-info "$DEVCONTAINER_ROOT" >/dev/null
 
 touch /tmp/devcontainer-ready

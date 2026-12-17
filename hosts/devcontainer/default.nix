@@ -187,6 +187,8 @@ cores = 2
 auto-optimise-store = false
 # Disable the unpinned global registry; /etc/nix/registry.json remains active.
 flake-registry =
+extra-substituters = https://nix-community.cachix.org https://devenv.cachix.org
+extra-trusted-public-keys = nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw=
 NIXCONF
     cat > "$out/etc/devcontainer/atuin.toml" <<'ATUIN'
 auto_sync = false
@@ -196,7 +198,9 @@ inline_height = 16
 show_preview = true
 enter_accept = true
 ATUIN
-    printf 'source %s/share/nix-direnv/direnvrc\n' '${pkgs.nix-direnv}' > "$out/etc/devcontainer/direnvrc"
+    printf 'source %s/share/nix-direnv/direnvrc\nif command -v devenv >/dev/null 2>&1; then\n  eval "$(devenv direnvrc)"\nfi\n' \
+      '${pkgs.nix-direnv}' > "$out/etc/devcontainer/direnvrc"
+    printf '[global]\nload_dotenv = true\n' > "$out/etc/devcontainer/direnv.toml"
     # Retain all runtime-library references in the copied / GC-rooted closure.
     printf '%s\n' '${compatibilityPath}' '${loader}' > "$out/etc/devcontainer/compatibility-paths"
   '';
