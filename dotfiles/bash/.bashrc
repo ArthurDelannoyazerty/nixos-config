@@ -18,6 +18,7 @@ prepend_path() {
 
 [ -d "$HOME/.local/bin" ] && prepend_path "$HOME/.local/bin"
 [ -d "$HOME/.atuin/bin" ] && prepend_path "$HOME/.atuin/bin"
+[ -d "$HOME/.opencode/bin" ] && prepend_path "$HOME/.opencode/bin"
 
 # 3. History & Shell Options
 # ------------------------------------------------------------------------------

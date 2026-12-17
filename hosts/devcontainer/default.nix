@@ -228,7 +228,7 @@ ATUIN
         "LOGNAME=arthur"
         "HOME=/home/arthur"
         "SHELL=/bin/bash"
-        "PATH=/home/arthur/.local/bin:/home/arthur/.nix-profile/bin:/home/arthur/.local/state/nix/profile/bin:/home/arthur/.local/state/nix/profiles/profile/bin:/bin:/usr/bin:/usr/local/bin"
+        "PATH=/home/arthur/.opencode/bin:/home/arthur/.local/bin:/home/arthur/.nix-profile/bin:/home/arthur/.local/state/nix/profile/bin:/home/arthur/.local/state/nix/profiles/profile/bin:/bin:/usr/bin:/usr/local/bin"
         "XDG_CONFIG_HOME=/home/arthur/.config"
         "XDG_CACHE_HOME=/home/arthur/.cache"
         "XDG_STATE_HOME=/home/arthur/.local/state"
