@@ -159,7 +159,7 @@ let
     ln -s ${registry} "$out/etc/nix/registry.json"
 
     cat > "$out/etc/profile" <<'PROFILE'
-if [ -n "${BASH_VERSION:-}" ] && [ -f "$HOME/.bashrc" ]; then
+if [ -n "''${BASH_VERSION:-}" ] && [ -f "$HOME/.bashrc" ]; then
   . "$HOME/.bashrc"
 fi
 PROFILE
