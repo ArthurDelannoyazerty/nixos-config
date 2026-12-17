@@ -95,6 +95,12 @@
     data-root = "${myConstants.paths.disk4TB}/docker-data";
   };
 
+  # Force docker to be on the HDD (else if HDD disconnect it will work on the SSD)
+  systemd.services.docker.unitConfig = {
+    RequiresMountsFor = [ myConstants.paths.disk4TB ];
+    ConditionPathIsMountPoint = myConstants.paths.disk4TB;
+  };
+
   
   boot.kernelModules = [ 
     # CPU temps

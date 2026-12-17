@@ -13,10 +13,6 @@
 
   networking.hostName = "nixos-portable";
 
-  nixpkgs.config.permittedInsecurePackages = [
-    "electron-39.8.10"
-  ];
-
   # Power Management for Laptop Battery Life
   services.tlp = {
     enable = true;
