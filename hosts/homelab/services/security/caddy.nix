@@ -697,14 +697,12 @@ in
         '';
       };
 
-      # --- LLDAP (Protected from direct public access) ---
+      # --- LLDAP ---
       "http://${myConstants.services.lldap.subdomain}.${domain}" = {
-        extraConfig = ''
-          ${privateOnly}
-          ${authentikMiddleware}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.lldap.html-port}
-        '';
-      };
+          extraConfig = ''
+            respond "Not Found" 404
+          '';
+        };
 
       # --- NETDATA (Protected from direct public access) ---
       "http://${myConstants.services.netdata.subdomain}.${domain}" = {

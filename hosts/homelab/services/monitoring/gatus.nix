@@ -218,11 +218,6 @@ in
           url = "http://127.0.0.1:${toString myConstants.services.authentik.port}/-/health/live/";
         })
         (mkEndpoint {
-          name = "LLDAP";
-          group = "Security";
-          url = "http://127.0.0.1:${toString myConstants.services.lldap.html-port}";
-        })
-        (mkEndpoint {
           name = "Homepage";
           group = "Core";
           url = "http://127.0.0.1:${toString myConstants.services.homepage.port}/api/healthcheck";
@@ -485,7 +480,6 @@ in
         # LAYER 2: CADDY (routing + Authentik forward_auth middleware)
         # =====================================================================
         (mkCaddy { name = "Authentik";           subdomain = myConstants.services.authentik.subdomain;           path = "/-/health/live/"; auth = false; conditions = [ "[STATUS] == 200" ]; })
-        (mkCaddy { name = "LLDAP";               subdomain = myConstants.services.lldap.subdomain; })
         (mkCaddy { name = "Homepage";            subdomain = myConstants.services.homepage.subdomain;            path = "/api/healthcheck"; auth = false; conditions = [ "[STATUS] == 200" ]; })
         # Jellyfin & Immich are HTTPS vhosts in caddy.nix, so port 80 returns 308 -> HTTPS
         (mkCaddy { name = "Jellyfin";            subdomain = myConstants.services.jellyfin.subdomain;            auth = false; ignoreRedirect = true; conditions = [ "[STATUS] == 308" ]; })
@@ -529,7 +523,6 @@ in
         # LAYER 3: EXTERNAL (DNS + TLS + Cloudflare Tunnel + Zero Trust)
         # =====================================================================
         (mkExternalZT { name = "Authentik";           subdomain = myConstants.services.authentik.subdomain;           path = "/-/health/live/"; auth = false; })
-        (mkExternalZT { name = "LLDAP";               subdomain = myConstants.services.lldap.subdomain; })
         (mkExternalZT { name = "Homepage";            subdomain = myConstants.services.homepage.subdomain;            path = "/api/healthcheck"; auth = false; })
         (mkExternalPublic { name = "Jellyfin";        subdomain = myConstants.services.jellyfin.subdomain;            path = "/health"; })
         (mkExternalPublic { name = "Immich";          subdomain = myConstants.services.immich.subdomain;              path = "/api/server/ping"; conditions = [ "[STATUS] == 200" "[BODY].res == pong" "[CERTIFICATE_EXPIRATION] > 168h" ]; })
@@ -577,6 +570,22 @@ in
         (mkClosedPort { name = "Authentik"; port = myConstants.services.authentik.port; })
         (mkClosedPort { name = "Navidrome"; port = myConstants.services.navidrome.port; })
         (mkClosedPort { name = "Firefox";   port = myConstants.services.firefox.port; })
+
+        # LLDAP must stay unexposed through Caddy (passes CF headers so we test past Zero Trust)
+        (mkEndpoint {
+          name = "LLDAP not exposed";
+          group = "Security Checks";
+          url = "https://${myConstants.services.lldap.subdomain}.${domain}/";
+          interval = "10m";
+          conditions = [ "[STATUS] == 404" ];
+          extra = {
+            headers = cfHeaders;
+            client = {
+              ignore-redirect = true;
+              timeout = "5s";
+            };
+          };
+        })
 
         # Without CF-Access headers, Cloudflare Zero Trust must intercept (302), never return 200
         (mkEndpoint {
