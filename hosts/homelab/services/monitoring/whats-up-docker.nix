@@ -1,37 +1,38 @@
-{ config, pkgs, myConstants, ... }:
+{ myConstants, ... }:
 
 {
+  systemd.tmpfiles.rules = [
+    "d ${myConstants.paths.servicesSSD}/whats-up-docker/store 0755 root root -"
+  ];
+
   virtualisation.oci-containers.containers.${myConstants.services.whats-up-docker.containerName} = {
     image = "getwud/wud:${myConstants.services.whats-up-docker.version}";
-    
-    # Internal Docker port is 3000, mapped to our constant port strictly on the docker bridge
-    ports = [ "172.17.0.1:${toString myConstants.services.whats-up-docker.port}:3000" ];
-    
+
+    # Matches caddy.nix, gatus.nix, and docker-prepull.nix.
+    # Change to 127.0.0.1 in all four files if you want loopback-only access.
+    ports = [ "${myConstants.dockerSocketProxy}:${toString myConstants.services.whats-up-docker.port}:3000" ];
+
     dependsOn = [ "socket-proxy" ];
-    
-    # Load bootstrap admin credentials
+
     environmentFiles = [
       "${myConstants.paths.servicesSSD}/whats-up-docker/secrets.env"
     ];
 
     environment = {
+      TZ = "Europe/Paris";
       WUD_WATCHER_LOCAL_HOST = "socket-proxy";
       WUD_WATCHER_LOCAL_PORT = "2375";
-      
-      # Standard DOCKER_HOST fallback
-      DOCKER_HOST = "tcp://${myConstants.dockerSocketProxy}:2375";
-
-      WUD_WATCHER_LOCAL_WATCHDIGEST = "true";
+      WUD_WATCHER_LOCAL_CRON = "30 3 * * *";
     };
 
     volumes = [
       "${myConstants.paths.servicesSSD}/whats-up-docker/store:/store"
     ];
 
-    extraOptions = [ 
-      "--add-host=host.docker.internal:host-gateway" 
+    extraOptions = [
       "--link=socket-proxy:socket-proxy"
-      "--memory=256m"
+      "--security-opt=no-new-privileges:true"
+      "--memory=384m"
       "--memory-reservation=128m"
       "--cpus=0.5"
     ];

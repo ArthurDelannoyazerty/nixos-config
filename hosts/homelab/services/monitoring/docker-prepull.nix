@@ -5,10 +5,10 @@ let
   wudUrl = "http://${myConstants.dockerSocketProxy}:${toString myConstants.services.whats-up-docker.port}";
   wudUnit = "${config.virtualisation.oci-containers.backend}-${myConstants.services.whats-up-docker.containerName}.service";
 
-  # Containers skipped during nightly pre-pull and cleanup:
+  # Containers excluded from nightly pre-pull and cleanup:
   # - Hash-tagged images (vert)
   # - Databases and caches (upgrade manually)
-  # - Unused or mutable (:latest / :cuttingedge / untagged) containers
+  # - Unused or mutable (:latest, :cuttingedge, untagged) containers
   blacklist = [
     myConstants.services.vert.containerName
     myConstants.services.authentik-db.containerName
@@ -53,28 +53,30 @@ let
         auth_args+=(-u "''${WUD_USER}:''${WUD_PASS}")
       fi
 
-      # Strip :tag or @digest while keeping registry ports (e.g. localhost:5000/app:1.0)
+      # Strip :tag or @digest while preserving registry ports (e.g. localhost:5000/app:1.0)
       strip_image_tag() {
-        local ref="$1"
-        ref="''${ref%@*}"
-        local last_part="''${ref##*/}"
-        if [[ "$last_part" == *:* ]]; then
-          local prefix="''${ref%/*}"
-          if [ "$prefix" = "$ref" ]; then
+        local ref="''${1%@*}"
+        local last="''${ref##*/}"
+        if [[ "$last" == *:* ]]; then
+          if [ "''${ref%/*}" = "$ref" ]; then
             printf '%s\n' "''${ref%:*}"
           else
-            printf '%s/%s\n' "$prefix" "''${last_part%:*}"
+            printf '%s/%s\n' "''${ref%/*}" "''${last%:*}"
           fi
         else
           printf '%s\n' "$ref"
         fi
       }
 
+      is_mutable_or_untagged() {
+        local ref="''${1%@*}"
+        local last="''${ref##*/}"
+        [[ "$last" != *:* ]] || [[ "$ref" == *:latest ]] || [[ "$ref" == *:cuttingedge ]]
+      }
+
       normalize_repo() {
-        local r="$1"
-        r="''${r#docker.io/}"
-        r="''${r#library/}"
-        printf '%s\n' "$r"
+        local r="''${1#docker.io/}"
+        printf '%s\n' "''${r#library/}"
       }
 
       resp_file="$(mktemp)"
@@ -95,18 +97,14 @@ let
         exit 1
       fi
 
-      declare -A target_tags=()
-      declare -A pull_failed=()
+      declare -A target_images=()
+      declare -A pull_failed_repos=()
 
       # 1. Pre-pull latest tag updates reported by WUD
       while IFS=$'\t' read -r name status update_available update_kind current_tag new_tag; do
         [ -n "$name" ] || continue
         [ "$status" = "running" ] || continue
-
-        if [ -n "''${blacklist[$name]:-}" ]; then
-          continue
-        fi
-
+        [ -z "''${blacklist[$name]:-}" ] || continue
         [ "$update_available" = "true" ] || continue
         [ "$update_kind" = "tag" ] || continue
         if [ -z "$new_tag" ] || [ "$new_tag" = "null" ] || [ "$new_tag" = "$current_tag" ]; then
@@ -118,9 +116,14 @@ let
           continue
         fi
 
+        if is_mutable_or_untagged "$current_image"; then
+          continue
+        fi
+
         repo="$(strip_image_tag "$current_image")"
+        norm_repo="$(normalize_repo "$repo")"
         target_image="''${repo}:''${new_tag}"
-        target_tags["$name"]="$target_image"
+        target_images["$name"]="$target_image"
 
         if docker image inspect "$target_image" >/dev/null 2>&1; then
           echo "[$name] Already pre-pulled: $target_image"
@@ -128,7 +131,7 @@ let
           echo "[$name] Pulling update ($current_tag -> $new_tag): $target_image"
           if ! docker pull --quiet "$target_image"; then
             echo "[$name] Warning: failed to pull $target_image" >&2
-            pull_failed["$name"]=1
+            pull_failed_repos["$norm_repo"]=1
           fi
         fi
       done < <(
@@ -142,63 +145,57 @@ let
         ] | @tsv' < "$resp_file"
       )
 
-      # 2. Keep all currently running image IDs + all newly pre-pulled target IDs
+      # 2. Protect all currently running image IDs + all newly pre-pulled target IDs
       declare -A keep_ids=()
-      while IFS= read -r cid; do
-        [ -n "$cid" ] || continue
-        img_id="$(docker inspect --format '{{.Image}}' "$cid" 2>/dev/null || true)"
-        if [ -n "$img_id" ]; then
+      mapfile -t running_cids < <(docker ps -q)
+      if [ "''${#running_cids[@]}" -gt 0 ]; then
+        while IFS= read -r img_id; do
+          [ -n "$img_id" ] || continue
           keep_ids["$img_id"]=1
-        fi
-      done < <(docker ps -q)
+        done < <(docker inspect --format '{{.Image}}' "''${running_cids[@]}" 2>/dev/null || true)
+      fi
 
-      if [ "''${#target_tags[@]}" -gt 0 ]; then
-        for name in "''${!target_tags[@]}"; do
-          target_img="''${target_tags[$name]}"
-          target_id="$(docker image inspect --format '{{.Id}}' "$target_img" 2>/dev/null || true)"
+      if [ "''${#target_images[@]}" -gt 0 ]; then
+        for name in "''${!target_images[@]}"; do
+          target_id="$(docker image inspect --format '{{.Id}}' "''${target_images[$name]}" 2>/dev/null || true)"
           if [ -n "$target_id" ]; then
             keep_ids["$target_id"]=1
           fi
         done
       fi
 
-      # 3. Clean up old/superseded tags only for active, non-blacklisted containers
+      # 3. Prune old/superseded tags only for active, non-blacklisted containers
+      declare -A seen_repos=()
       while IFS= read -r name; do
         [ -n "$name" ] || continue
-
-        if [ -n "''${blacklist[$name]:-}" ]; then
-          continue
-        fi
-
-        if [ -n "''${pull_failed[$name]:-}" ]; then
-          echo "[$name] Skipping cleanup because pull failed."
-          continue
-        fi
+        [ -z "''${blacklist[$name]:-}" ] || continue
 
         current_image="$(docker inspect --format '{{.Config.Image}}' "$name" 2>/dev/null || true)"
         [ -n "$current_image" ] || continue
-
-        current_last="''${current_image##*/}"
-        if [[ "$current_last" != *:* ]] || [[ "$current_image" == *:latest ]] || [[ "$current_image" == *:cuttingedge ]]; then
+        if is_mutable_or_untagged "$current_image"; then
           continue
         fi
 
-        repo="$(strip_image_tag "$current_image")"
-        ls_repo="$(normalize_repo "$repo")"
+        repo="$(normalize_repo "$(strip_image_tag "$current_image")")"
+        if [ -n "''${seen_repos[$repo]:-}" ]; then
+          continue
+        fi
+        seen_repos["$repo"]=1
+
+        if [ -n "''${pull_failed_repos[$repo]:-}" ]; then
+          echo "[$name] Skipping cleanup for $repo because pull failed."
+          continue
+        fi
 
         while IFS=' ' read -r img_ref img_id; do
           [ -n "$img_ref" ] || continue
-          [ "$img_ref" != "<none>:<none>" ] || continue
           [[ "$img_ref" != *":<none>" ]] || continue
-
-          if [ -n "''${keep_ids[$img_id]:-}" ]; then
-            continue
-          fi
+          [ -z "''${keep_ids[$img_id]:-}" ] || continue
 
           echo "[$name] Pruning old image: $img_ref"
           docker rmi "$img_ref" || true
         done < <(
-          docker image ls --no-trunc --format '{{.Repository}}:{{.Tag}} {{.ID}}' "$ls_repo"
+          docker image ls --no-trunc --format '{{.Repository}}:{{.Tag}} {{.ID}}' "$repo"
         )
       done < <(docker ps --format '{{.Names}}')
 
