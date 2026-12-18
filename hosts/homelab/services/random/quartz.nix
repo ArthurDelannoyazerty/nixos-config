@@ -67,18 +67,40 @@
       pkgs.coreutils
       pkgs.gnused
       pkgs.gnugrep
+      pkgs.curl
     ];
 
     serviceConfig = {
       Type = "oneshot";
       User = "root";
 
-      EnvironmentFile =
-        "-${myConstants.paths.servicesSSD}/quartz/secrets.env";
+      EnvironmentFile = [
+        "-${myConstants.paths.servicesSSD}/quartz/secrets.env"
+        "-${myConstants.paths.servicesSSD}/gatus/secrets.env"
+      ];
     };
 
     script = ''
       set -euo pipefail
+
+      GATUS_QUARTZ_URL="http://127.0.0.1:${toString myConstants.services.gatus.port}/api/v1/endpoints/jobs_quartz-build/external"
+      gatus_pushed=0
+
+      push_gatus() {
+        local ok="$1"
+        local err="''${2:-}"
+        [ -n "''${GATUS_QUARTZ_TOKEN:-}" ] || return 0
+        if [ "$ok" = "true" ]; then
+          curl -fsS --retry 3 --max-time 10 -X POST \
+            -H "Authorization: Bearer ''${GATUS_QUARTZ_TOKEN}" \
+            "''${GATUS_QUARTZ_URL}?success=true" >/dev/null || true
+        else
+          curl -fsS --retry 3 --max-time 10 -X POST \
+            -H "Authorization: Bearer ''${GATUS_QUARTZ_TOKEN}" \
+            "''${GATUS_QUARTZ_URL}?success=false&error=$err" >/dev/null || true
+        fi
+        gatus_pushed=1
+      }
 
       QUARTZ_DIR="${myConstants.paths.servicesSSD}/quartz"
       VAULT_DIR="$QUARTZ_DIR/vault"
@@ -100,12 +122,17 @@
       export GIT_LFS_SKIP_SMUDGE=1
 
       cleanup() {
+        local rc=$?
         rm -f "$HOME/.netrc"
         rm -f "$HOME/.gitconfig"
         rm -f "$BUILD_LOG"
 
         # Remove incomplete temporary output if the build failed.
         rm -rf "$NEXT_OUTPUT_DIR"
+
+        if [ "$rc" -ne 0 ] && [ "$gatus_pushed" -eq 0 ]; then
+          push_gatus false "exit_code_$rc"
+        fi
       }
 
       trap cleanup EXIT
@@ -831,6 +858,8 @@
       echo "Quartz build completed."
       echo "YAML fallbacks during Quartz build: $YAML_FALLBACKS"
       echo "Output: $OUTPUT_DIR"
+
+      push_gatus true
     '';
   };
 }

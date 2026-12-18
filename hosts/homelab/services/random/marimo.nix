@@ -155,6 +155,7 @@ in
     environment = {
       HOME = serviceRoot;
       GIT_SSH_COMMAND = "${pkgs.openssh}/bin/ssh -i ${sshRoot}/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=${sshRoot}/known_hosts";
+      GATUS_MARIMO_URL = "http://127.0.0.1:${toString myConstants.services.gatus.port}/api/v1/endpoints/jobs_marimo-git-sync/external";
     };
 
     serviceConfig = {
@@ -162,10 +163,37 @@ in
       User = "1000";
       Group = "1000";
       UMask = "0077";
+      EnvironmentFile = "-${myConstants.paths.servicesSSD}/marimo/gatus.env";
     };
 
     script = ''
       set -euo pipefail
+
+      gatus_pushed=0
+
+      push_gatus() {
+        local ok="$1"
+        local err="''${2:-}"
+        [ -n "''${GATUS_MARIMO_SYNC_TOKEN:-}" ] || return 0
+        if [ "$ok" = "true" ]; then
+          ${pkgs.curl}/bin/curl -fsS --retry 3 --max-time 10 -X POST \
+            -H "Authorization: Bearer ''${GATUS_MARIMO_SYNC_TOKEN}" \
+            "''${GATUS_MARIMO_URL}?success=true" >/dev/null || true
+        else
+          ${pkgs.curl}/bin/curl -fsS --retry 3 --max-time 10 -X POST \
+            -H "Authorization: Bearer ''${GATUS_MARIMO_SYNC_TOKEN}" \
+            "''${GATUS_MARIMO_URL}?success=false&error=$err" >/dev/null || true
+        fi
+        gatus_pushed=1
+      }
+
+      on_exit() {
+        local rc=$?
+        if [ "$rc" -ne 0 ] && [ "$gatus_pushed" -eq 0 ]; then
+          push_gatus false "exit_code_$rc"
+        fi
+      }
+      trap on_exit EXIT
 
       repo=${repoRoot}
       lock=${serviceRoot}/git-sync.lock
@@ -191,6 +219,8 @@ in
       # The homelab is the only notebook writer. Rebase first if the remote changed.
       ${pkgs.git}/bin/git pull --rebase origin ${gitBranch}
       ${pkgs.git}/bin/git push origin HEAD:${gitBranch}
+
+      push_gatus true
     '';
   };
 

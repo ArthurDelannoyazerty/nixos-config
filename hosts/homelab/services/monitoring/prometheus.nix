@@ -22,6 +22,16 @@
           }
         ];
       }
+      {
+        job_name = "gatus";
+        scrape_interval = "60s";
+        metrics_path = "/metrics";
+        static_configs = [
+          {
+            targets = [ "127.0.0.1:${toString myConstants.services.gatus.port}" ];
+          }
+        ];
+      }
     ];
   };
 

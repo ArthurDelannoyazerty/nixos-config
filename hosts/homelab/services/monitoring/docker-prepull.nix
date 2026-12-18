@@ -2,6 +2,7 @@
 
 let
   prepullEnvFile = "${myConstants.paths.servicesSSD}/whats-up-docker/prepull.env";
+  gatusEnvFile = "${myConstants.paths.servicesSSD}/gatus/secrets.env";
   wudUrl = "http://127.0.0.1:${toString myConstants.services.whats-up-docker.port}";
   wudUnit = "${config.virtualisation.oci-containers.backend}-${myConstants.services.whats-up-docker.containerName}.service";
 
@@ -79,8 +80,41 @@ let
         printf '%s\n' "''${r#library/}"
       }
 
+      resp_file=""
+      gatus_pushed=0
+
+      push_gatus() {
+        local ok="$1"
+        local err="''${2:-}"
+        [ -n "''${GATUS_PREPULL_TOKEN:-}" ] || return 0
+        [ -n "''${GATUS_PREPULL_URL:-}" ] || return 0
+
+        if [ "$ok" = "true" ]; then
+          curl -fsS --retry 3 --max-time 10 -X POST \
+            -H "Authorization: Bearer ''${GATUS_PREPULL_TOKEN}" \
+            "''${GATUS_PREPULL_URL}?success=true" >/dev/null || true
+        else
+          local enc
+          enc="$(jq -rn --arg e "$err" '$e | @uri')"
+          curl -fsS --retry 3 --max-time 10 -X POST \
+            -H "Authorization: Bearer ''${GATUS_PREPULL_TOKEN}" \
+            "''${GATUS_PREPULL_URL}?success=false&error=$enc" >/dev/null || true
+        fi
+        gatus_pushed=1
+      }
+
+      cleanup() {
+        local rc=$?
+        if [ -n "$resp_file" ]; then
+          rm -f "$resp_file"
+        fi
+        if [ "$rc" -ne 0 ] && [ "$gatus_pushed" -eq 0 ]; then
+          push_gatus false "exit_code_$rc"
+        fi
+      }
+      trap cleanup EXIT
+
       resp_file="$(mktemp)"
-      trap 'rm -f "$resp_file"' EXIT
 
       http_code="$(curl -sS --max-time 30 -o "$resp_file" -w '%{http_code}' "''${auth_args[@]}" "$WUD_URL/api/containers")"
       if [ "$http_code" = "401" ] || [ "$http_code" = "403" ]; then
@@ -200,6 +234,14 @@ let
       done < <(docker ps --format '{{.Names}}')
 
       docker image prune -f >/dev/null
+
+      if [ "''${#pull_failed_repos[@]}" -gt 0 ]; then
+        IFS=, read -r failed_list <<< "''${!pull_failed_repos[*]}"
+        push_gatus false "pull_failed:$failed_list"
+      else
+        push_gatus true
+      fi
+
       echo "Nightly Docker pre-pull and cleanup finished."
     '';
   };
@@ -231,11 +273,15 @@ in
 
     environment = {
       WUD_URL = wudUrl;
+      GATUS_PREPULL_URL = "http://127.0.0.1:${toString myConstants.services.gatus.port}/api/v1/endpoints/jobs_docker-prepull/external";
     };
 
     serviceConfig = {
       Type = "oneshot";
-      EnvironmentFile = "-${prepullEnvFile}";
+      EnvironmentFile = [
+        "-${prepullEnvFile}"
+        "-${gatusEnvFile}"
+      ];
       ExecStart = "${prepullScript}/bin/docker-prepull";
       NoNewPrivileges = true;
       PrivateTmp = true;

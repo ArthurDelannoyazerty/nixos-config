@@ -1,6 +1,13 @@
-{ config, pkgs, myConstants, ... }:
+{ config, lib, pkgs, myConstants, ... }:
 
 let
+  domain = myConstants.publicDomain;
+
+  cfHeaders = {
+    "CF-Access-Client-Id" = "\${CF_ACCESS_CLIENT_ID}";
+    "CF-Access-Client-Secret" = "\${CF_ACCESS_CLIENT_SECRET}";
+  };
+
   mkEndpoint = {
     name,
     group,
@@ -16,6 +23,91 @@ let
       hide-port = true;
     };
   } // extra;
+
+  # Layer 2: Through Caddy on localhost (catches 502s, routing bugs, and broken Authentik middleware)
+  mkCaddy = {
+    name,
+    subdomain,
+    path ? "/",
+    auth ? true,
+    ignoreRedirect ? auth,
+    conditions ? (if auth then [ "[STATUS] == 302" ] else [ "[STATUS] < 400" ]),
+  }: mkEndpoint {
+    inherit name conditions;
+    group = "Caddy";
+    url = "http://127.0.0.1:80${path}";
+    interval = "2m";
+    extra = {
+      headers = {
+        Host = "${subdomain}.${domain}";
+      };
+    } // lib.optionalAttrs ignoreRedirect {
+      client = {
+        ignore-redirect = true;
+      };
+    };
+  };
+
+  # Layer 3a: Outside via Cloudflare Tunnel + Zero Trust Service Token
+  # ignore-redirect = true ensures an expired CF Service Token (302 -> cloudflareaccess.com)
+  # fails non-auth endpoints expecting 200 instead of following the login page to a false 200.
+  mkExternalZT = {
+    name,
+    subdomain,
+    path ? "/",
+    auth ? true,
+    conditions ? (
+      if auth then
+        [ "[STATUS] == 302" "[CERTIFICATE_EXPIRATION] > 168h" ]
+      else
+        [ "[STATUS] == 200" "[CERTIFICATE_EXPIRATION] > 168h" ]
+    ),
+  }: mkEndpoint {
+    inherit name conditions;
+    group = "External";
+    url = "https://${subdomain}.${domain}${path}";
+    interval = "5m";
+    extra = {
+      headers = cfHeaders;
+      client = {
+        ignore-redirect = true;
+        timeout = "10s";
+      };
+    };
+  };
+
+  # Layer 3b: Direct public HTTPS (no Cloudflare Zero Trust headers)
+  mkExternalPublic = {
+    name,
+    subdomain,
+    path ? "/",
+    conditions ? [ "[STATUS] == 200" "[CERTIFICATE_EXPIRATION] > 168h" ],
+  }: mkEndpoint {
+    inherit name conditions;
+    group = "External";
+    url = "https://${subdomain}.${domain}${path}";
+    interval = "5m";
+    extra = {
+      client = {
+        ignore-redirect = true;
+        timeout = "10s";
+      };
+    };
+  };
+
+  # Inverse canary: must NOT be reachable on 172.17.0.1
+  mkClosedPort = { name, port }: mkEndpoint {
+    name = "${name} (no 172.17 leak)";
+    group = "Security Checks";
+    url = "tcp://172.17.0.1:${toString port}";
+    interval = "10m";
+    conditions = [ "[CONNECTED] == false" ];
+    extra = {
+      client = {
+        timeout = "2s";
+      };
+    };
+  };
 in
 {
   systemd.tmpfiles.rules = [
@@ -25,10 +117,20 @@ in
   services.gatus = {
     enable = true;
 
-    # Put GATUS_BORGMATIC_TOKEN=... in this file (0600 root:root)
+    # Put these in /var/lib/services/gatus/secrets.env (0600 root:root):
+    #   GATUS_BORGMATIC_TOKEN=...
+    #   GATUS_PREPULL_TOKEN=...
+    #   GATUS_FORGEJO_MIRRORS_TOKEN=...
+    #   GATUS_MARIMO_SYNC_TOKEN=...
+    #   GATUS_QUARTZ_TOKEN=...
+    #   CF_ACCESS_CLIENT_ID=...
+    #   CF_ACCESS_CLIENT_SECRET=...
     environmentFile = "${myConstants.paths.servicesSSD}/gatus/secrets.env";
 
     settings = {
+      concurrency = 10;
+      metrics = true;
+
       web = {
         # Bind 0.0.0.0 so both Caddy (127.0.0.1) and Docker Homepage (172.17.0.1) can reach it.
         # Protected from LAN/WAN by the NixOS firewall + security-watchdog.nix.
@@ -40,6 +142,10 @@ in
         type = "sqlite";
         # Mapped by systemd StateDirectory to /var/lib/private/gatus/data.db on host
         path = "/var/lib/gatus/data.db";
+        caching = true;
+        # 1440 = 24h at 60s, 48h at 2m, 5d at 5m. Long-term (2y) lives in Prometheus/Grafana.
+        maximum-number-of-results = 1440;
+        maximum-number-of-events = 300;
       };
 
       ui = {
@@ -49,11 +155,16 @@ in
         dashboard-subheading = "Live health checks";
         dark-mode = true;
         default-sort-by = "group";
-        link = "https://${myConstants.services.homepage.subdomain}.${myConstants.publicDomain}";
+        link = "https://${myConstants.services.homepage.subdomain}.${domain}";
       };
 
-      # Push-based dead-man's switch for nightly Borgmatic backups (runs at 03:00).
-      # Gatus endpoint key will be: Backups_Borgmatic
+      # Push-based dead-man's switches for periodic jobs.
+      # Keys follow <group>_<name> (lowercased, spaces -> '-'):
+      #   backups_borgmatic
+      #   jobs_docker-prepull
+      #   jobs_forgejo-mirrors
+      #   jobs_marimo-git-sync
+      #   jobs_quartz-build
       external-endpoints = [
         {
           name = "Borgmatic";
@@ -63,9 +174,43 @@ in
             interval = "26h";
           };
         }
+        {
+          name = "Docker Prepull";
+          group = "Jobs";
+          token = "\${GATUS_PREPULL_TOKEN}";
+          heartbeat = {
+            interval = "26h";
+          };
+        }
+        {
+          name = "Forgejo Mirrors";
+          group = "Jobs";
+          token = "\${GATUS_FORGEJO_MIRRORS_TOKEN}";
+          heartbeat = {
+            interval = "26h";
+          };
+        }
+        {
+          name = "Marimo Git Sync";
+          group = "Jobs";
+          token = "\${GATUS_MARIMO_SYNC_TOKEN}";
+          heartbeat = {
+            interval = "1h";
+          };
+        }
+        {
+          # Webhook-driven (no heartbeat so quiet weeks don't false-alarm)
+          name = "Quartz Build";
+          group = "Jobs";
+          token = "\${GATUS_QUARTZ_TOKEN}";
+        }
       ];
 
       endpoints = [
+        # =====================================================================
+        # LAYER 1: LOCAL PORTS (container / host process alive)
+        # =====================================================================
+
         # --- AUTH & CORE ---
         (mkEndpoint {
           name = "Authentik";
@@ -243,17 +388,6 @@ in
           url = "http://127.0.0.1:${toString myConstants.services.marimo-apps.port}";
           conditions = [ "[STATUS] == 200" ];
         })
-        (mkEndpoint {
-          name = "Marimo Public";
-          group = "Apps";
-          url = "http://127.0.0.1:80";
-          conditions = [ "[STATUS] == 200" ];
-          extra = {
-            headers = {
-              Host = "${myConstants.services.marimo-public.subdomain}.${myConstants.publicDomain}";
-            };
-          };
-        })
         # (mkEndpoint {
         #   name = "Firefox";
         #   group = "Apps";
@@ -345,6 +479,152 @@ in
           name = "Whats Up Docker";
           group = "Monitoring";
           url = "http://127.0.0.1:${toString myConstants.services.whats-up-docker.port}";
+        })
+
+        # =====================================================================
+        # LAYER 2: CADDY (routing + Authentik forward_auth middleware)
+        # =====================================================================
+        (mkCaddy { name = "Authentik";           subdomain = myConstants.services.authentik.subdomain;           path = "/-/health/live/"; auth = false; conditions = [ "[STATUS] == 200" ]; })
+        (mkCaddy { name = "LLDAP";               subdomain = myConstants.services.lldap.subdomain; })
+        (mkCaddy { name = "Homepage";            subdomain = myConstants.services.homepage.subdomain;            path = "/api/healthcheck"; auth = false; conditions = [ "[STATUS] == 200" ]; })
+        # Jellyfin & Immich are HTTPS vhosts in caddy.nix, so port 80 returns 308 -> HTTPS
+        (mkCaddy { name = "Jellyfin";            subdomain = myConstants.services.jellyfin.subdomain;            auth = false; ignoreRedirect = true; conditions = [ "[STATUS] == 308" ]; })
+        (mkCaddy { name = "Immich";              subdomain = myConstants.services.immich.subdomain;              auth = false; ignoreRedirect = true; conditions = [ "[STATUS] == 308" ]; })
+        (mkCaddy { name = "Komga";               subdomain = myConstants.services.komga.subdomain;               auth = false; })
+        (mkCaddy { name = "Navidrome";           subdomain = myConstants.services.navidrome.subdomain; })
+        (mkCaddy { name = "Feishin";             subdomain = myConstants.services.feishin.subdomain; })
+        (mkCaddy { name = "Seerr";               subdomain = myConstants.services.seerr.subdomain;               path = "/api/v1/status"; auth = false; conditions = [ "[STATUS] == 200" ]; })
+        (mkCaddy { name = "FileBrowser Quantum"; subdomain = myConstants.services.filebrowser-quantum.subdomain; auth = false; })
+        (mkCaddy { name = "OnlyOffice";          subdomain = myConstants.services.onlyoffice.subdomain;          path = "/healthcheck"; auth = false; conditions = [ "[STATUS] == 200" ]; })
+        (mkCaddy { name = "qBittorrent";         subdomain = myConstants.services.qbittorrent.subdomain; })
+        (mkCaddy { name = "AriaNg";              subdomain = myConstants.services.ariang.subdomain; })
+        (mkCaddy { name = "Sonarr";              subdomain = myConstants.services.sonarr.subdomain; })
+        (mkCaddy { name = "Radarr";              subdomain = myConstants.services.radarr.subdomain; })
+        (mkCaddy { name = "Prowlarr";            subdomain = myConstants.services.prowlarr.subdomain; })
+        (mkCaddy { name = "Byparr";              subdomain = myConstants.services.byparr.subdomain; })
+        (mkCaddy { name = "Cleanuparr";          subdomain = myConstants.services.cleanuparr.subdomain; })
+        (mkCaddy { name = "Suwayomi";            subdomain = myConstants.services.suwayomi.subdomain; })
+        (mkCaddy { name = "Navidrome Importer";  subdomain = myConstants.services.navidrome-importer.subdomain; })
+        (mkCaddy { name = "Forgejo";             subdomain = myConstants.services.forgejo.subdomain; })
+        (mkCaddy { name = "FreshRSS";            subdomain = myConstants.services.freshrss.subdomain;            path = "/api/"; auth = false; conditions = [ "[STATUS] == 200" "[BODY] == pat(*FreshRSS API endpoints*)" ]; })
+        (mkCaddy { name = "Vikunja";             subdomain = myConstants.services.vikunja.subdomain;             path = "/api/v1/info"; auth = false; conditions = [ "[STATUS] == 200" ]; })
+        (mkCaddy { name = "Stirling PDF";        subdomain = myConstants.services.stirling-pdf.subdomain; })
+        (mkCaddy { name = "VERT";                subdomain = myConstants.services.vert.subdomain; })
+        (mkCaddy { name = "n8n";                 subdomain = myConstants.services.n8n.subdomain; })
+        (mkCaddy { name = "Marimo";              subdomain = myConstants.services.marimo.subdomain; })
+        (mkCaddy { name = "Marimo Apps";         subdomain = myConstants.services.marimo-apps.subdomain; })
+        (mkCaddy { name = "Marimo Public";       subdomain = myConstants.services.marimo-public.subdomain;       auth = false; conditions = [ "[STATUS] == 200" ]; })
+        (mkCaddy { name = "Local Finance";       subdomain = myConstants.services.finance.subdomain; })
+        (mkCaddy { name = "Obsidian2Docmost";    subdomain = myConstants.services.obsidian2docmost.subdomain; })
+        (mkCaddy { name = "RomM";                subdomain = myConstants.services.romm.subdomain;                auth = false; })
+        (mkCaddy { name = "Quartz";              subdomain = myConstants.services.quartz.subdomain; })
+        (mkCaddy { name = "Grafana";             subdomain = myConstants.services.grafana.subdomain; })
+        (mkCaddy { name = "Netdata";             subdomain = myConstants.services.netdata.subdomain; })
+        (mkCaddy { name = "OliveTin";            subdomain = myConstants.services.olivetin.subdomain; })
+        (mkCaddy { name = "Scrutiny";            subdomain = myConstants.services.scrutiny.subdomain; })
+        (mkCaddy { name = "Whats Up Docker";     subdomain = myConstants.services.whats-up-docker.subdomain; })
+        (mkCaddy { name = "Gatus";               subdomain = myConstants.services.gatus.subdomain; })
+
+        # =====================================================================
+        # LAYER 3: EXTERNAL (DNS + TLS + Cloudflare Tunnel + Zero Trust)
+        # =====================================================================
+        (mkExternalZT { name = "Authentik";           subdomain = myConstants.services.authentik.subdomain;           path = "/-/health/live/"; auth = false; })
+        (mkExternalZT { name = "LLDAP";               subdomain = myConstants.services.lldap.subdomain; })
+        (mkExternalZT { name = "Homepage";            subdomain = myConstants.services.homepage.subdomain;            path = "/api/healthcheck"; auth = false; })
+        (mkExternalPublic { name = "Jellyfin";        subdomain = myConstants.services.jellyfin.subdomain;            path = "/health"; })
+        (mkExternalPublic { name = "Immich";          subdomain = myConstants.services.immich.subdomain;              path = "/api/server/ping"; conditions = [ "[STATUS] == 200" "[BODY].res == pong" "[CERTIFICATE_EXPIRATION] > 168h" ]; })
+        (mkExternalZT { name = "Komga";               subdomain = myConstants.services.komga.subdomain;               auth = false; })
+        (mkExternalZT { name = "Navidrome";           subdomain = myConstants.services.navidrome.subdomain; })
+        (mkExternalZT { name = "Feishin";             subdomain = myConstants.services.feishin.subdomain; })
+        (mkExternalZT { name = "Seerr";               subdomain = myConstants.services.seerr.subdomain;               path = "/api/v1/status"; auth = false; })
+        (mkExternalZT { name = "FileBrowser Quantum"; subdomain = myConstants.services.filebrowser-quantum.subdomain; auth = false; })
+        (mkExternalZT { name = "OnlyOffice";          subdomain = myConstants.services.onlyoffice.subdomain;          path = "/healthcheck"; auth = false; })
+        (mkExternalZT { name = "qBittorrent";         subdomain = myConstants.services.qbittorrent.subdomain; })
+        (mkExternalZT { name = "AriaNg";              subdomain = myConstants.services.ariang.subdomain; })
+        (mkExternalZT { name = "Sonarr";              subdomain = myConstants.services.sonarr.subdomain; })
+        (mkExternalZT { name = "Radarr";              subdomain = myConstants.services.radarr.subdomain; })
+        (mkExternalZT { name = "Prowlarr";            subdomain = myConstants.services.prowlarr.subdomain; })
+        (mkExternalZT { name = "Byparr";              subdomain = myConstants.services.byparr.subdomain; })
+        (mkExternalZT { name = "Cleanuparr";          subdomain = myConstants.services.cleanuparr.subdomain; })
+        (mkExternalZT { name = "Suwayomi";            subdomain = myConstants.services.suwayomi.subdomain; })
+        (mkExternalZT { name = "Navidrome Importer";  subdomain = myConstants.services.navidrome-importer.subdomain; })
+        (mkExternalZT { name = "Forgejo";             subdomain = myConstants.services.forgejo.subdomain; })
+        (mkExternalZT { name = "FreshRSS";            subdomain = myConstants.services.freshrss.subdomain;            path = "/api/"; auth = false; conditions = [ "[STATUS] == 200" "[BODY] == pat(*FreshRSS API endpoints*)" "[CERTIFICATE_EXPIRATION] > 168h" ]; })
+        (mkExternalZT { name = "Vikunja";             subdomain = myConstants.services.vikunja.subdomain;             path = "/api/v1/info"; auth = false; })
+        (mkExternalZT { name = "Stirling PDF";        subdomain = myConstants.services.stirling-pdf.subdomain; })
+        (mkExternalZT { name = "VERT";                subdomain = myConstants.services.vert.subdomain; })
+        (mkExternalZT { name = "n8n";                 subdomain = myConstants.services.n8n.subdomain; })
+        (mkExternalZT { name = "Marimo";              subdomain = myConstants.services.marimo.subdomain; })
+        (mkExternalZT { name = "Marimo Apps";         subdomain = myConstants.services.marimo-apps.subdomain; })
+        # Switch to mkExternalZT if marimo-public is also gated by your wildcard * Access app
+        (mkExternalPublic { name = "Marimo Public";   subdomain = myConstants.services.marimo-public.subdomain; })
+        (mkExternalZT { name = "Local Finance";       subdomain = myConstants.services.finance.subdomain; })
+        (mkExternalZT { name = "Obsidian2Docmost";    subdomain = myConstants.services.obsidian2docmost.subdomain; })
+        (mkExternalZT { name = "RomM";                subdomain = myConstants.services.romm.subdomain;                auth = false; })
+        (mkExternalZT { name = "Quartz";              subdomain = myConstants.services.quartz.subdomain; })
+        (mkExternalZT { name = "Grafana";             subdomain = myConstants.services.grafana.subdomain; })
+        (mkExternalZT { name = "Netdata";             subdomain = myConstants.services.netdata.subdomain; })
+        (mkExternalZT { name = "OliveTin";            subdomain = myConstants.services.olivetin.subdomain; })
+        (mkExternalZT { name = "Scrutiny";            subdomain = myConstants.services.scrutiny.subdomain; })
+        (mkExternalZT { name = "Whats Up Docker";     subdomain = myConstants.services.whats-up-docker.subdomain; })
+        (mkExternalZT { name = "Gatus";               subdomain = myConstants.services.gatus.subdomain; })
+
+        # =====================================================================
+        # INVERSE / SECURITY CANARIES (green when blocked or unreachable)
+        # =====================================================================
+        (mkClosedPort { name = "n8n";       port = myConstants.services.n8n.port; })
+        (mkClosedPort { name = "Forgejo";   port = myConstants.services.forgejo.port; })
+        (mkClosedPort { name = "Authentik"; port = myConstants.services.authentik.port; })
+        (mkClosedPort { name = "Navidrome"; port = myConstants.services.navidrome.port; })
+        (mkClosedPort { name = "Firefox";   port = myConstants.services.firefox.port; })
+
+        # Without CF-Access headers, Cloudflare Zero Trust must intercept (302), never return 200
+        (mkEndpoint {
+          name = "Cloudflare Zero Trust enforced";
+          group = "Security Checks";
+          url = "https://${myConstants.services.homepage.subdomain}.${domain}/api/healthcheck";
+          interval = "10m";
+          conditions = [ "[STATUS] == 302" ];
+          extra = {
+            client = {
+              ignore-redirect = true;
+              timeout = "5s";
+            };
+          };
+        })
+
+        # Caddy @blocked rule on OnlyOffice must keep / returning 404
+        (mkEndpoint {
+          name = "OnlyOffice root blocked";
+          group = "Security Checks";
+          url = "https://${myConstants.services.onlyoffice.subdomain}.${domain}/";
+          interval = "10m";
+          conditions = [ "[STATUS] == 404" ];
+          extra = {
+            headers = cfHeaders;
+            client = {
+              ignore-redirect = true;
+              timeout = "5s";
+            };
+          };
+        })
+
+        # Caddy must block proxied Cloudflare traffic to Jellyfin
+        (mkEndpoint {
+          name = "Jellyfin blocks Cf-Ray";
+          group = "Security Checks";
+          url = "https://${myConstants.services.jellyfin.subdomain}.${domain}/health";
+          interval = "10m";
+          conditions = [ "[STATUS] == 403" ];
+          extra = {
+            headers = {
+              Cf-Ray = "gatus-test";
+            };
+            client = {
+              ignore-redirect = true;
+              timeout = "5s";
+            };
+          };
         })
       ];
     };
