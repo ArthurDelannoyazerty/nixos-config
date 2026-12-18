@@ -4,7 +4,7 @@
   virtualisation.oci-containers.containers.${myConstants.services.navidrome.containerName} = {
     image = "ghcr.io/navidrome/navidrome:${myConstants.services.navidrome.version}";
 
-    ports = [ (myConstants.bind myConstants.services.navidrome.port) ];
+    ports = [ (myConstants.bindLocal myConstants.services.navidrome.port) ];
 
     environment = {
       # Default music folder 

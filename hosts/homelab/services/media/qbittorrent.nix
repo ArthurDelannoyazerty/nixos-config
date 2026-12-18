@@ -19,8 +19,7 @@
     image = "lscr.io/linuxserver/qbittorrent:${myConstants.services.qbittorrent.version}";
 
     ports =[ 
-      # Web UI Port (8095)
-      (myConstants.bind myConstants.services.qbittorrent.port) 
+      (myConstants.bindDocker myConstants.services.qbittorrent.port) 
       # Torrent Peer Connections (Crucial for downloading/seeding)
       "6881:6881"
       "6881:6881/udp"

@@ -4,7 +4,7 @@
   virtualisation.oci-containers.containers."${myConstants.services.byparr.containerName}" = {
     image = "ghcr.io/thephaseless/byparr:${myConstants.services.byparr.version}";
 
-    ports = [ (myConstants.bind myConstants.services.byparr.port) ];
+    ports = [ (myConstants.bindDocker myConstants.services.byparr.port) ];
 
     environment = {
       TZ = "Europe/Paris";

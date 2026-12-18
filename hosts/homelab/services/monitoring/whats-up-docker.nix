@@ -10,7 +10,7 @@
 
     # Matches caddy.nix, gatus.nix, and docker-prepull.nix.
     # Change to 127.0.0.1 in all four files if you want loopback-only access.
-    ports = [ "${myConstants.dockerSocketProxy}:${toString myConstants.services.whats-up-docker.port}:3000" ];
+    ports = [ "127.0.0.1:${toString myConstants.services.whats-up-docker.port}:3000" ];
 
     dependsOn = [ "socket-proxy" ];
 

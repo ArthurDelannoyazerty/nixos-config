@@ -24,7 +24,7 @@
     ./services/media/qbittorrent.nix
     ./services/media/radarr.nix
     ./services/media/recyclarr.nix
-    ./services/media/seer.nix
+    ./services/media/seerr.nix
     ./services/media/sonarr.nix
     ./services/media/suwayomi.nix
     # ./services/media/tranga.nix

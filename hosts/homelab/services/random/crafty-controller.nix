@@ -8,8 +8,7 @@
     autoStart = false;
     
     ports =[
-      # Web UI is bound to Docker network, accessed safely via Caddy reverse proxy
-      (myConstants.bind myConstants.services.crafty-controller.port) 
+      (myConstants.bindLocal myConstants.services.crafty-controller.port) 
       
       # Game ports bound to ALL local interfaces (0.0.0.0). 
       # Since the router is not port-forwarding, the public internet cannot reach this.

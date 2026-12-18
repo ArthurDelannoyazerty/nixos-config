@@ -20,7 +20,7 @@ in
     # The Server
     ${myConstants.services.immich.containerName} = {
       image = "ghcr.io/immich-app/immich-server:${myConstants.services.immich.version}";
-      ports = [ (myConstants.bind myConstants.services.immich.port) ];
+      ports = [ (myConstants.bindDocker myConstants.services.immich.port) ];
       dependsOn = [ 
         myConstants.services.immich-db.containerName 
         myConstants.services.immich-redis.containerName 

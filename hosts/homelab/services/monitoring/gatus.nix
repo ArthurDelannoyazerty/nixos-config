@@ -88,13 +88,13 @@ in
         (mkEndpoint {
           name = "Jellyfin";
           group = "Media";
-          url = "http://127.0.0.1:${toString myConstants.services.jellyfin.port}/health";
+          url = "http://172.17.0.1:${toString myConstants.services.jellyfin.port}/health";
           conditions = [ "[STATUS] == 200" ];
         })
         (mkEndpoint {
           name = "Immich";
           group = "Media";
-          url = "http://127.0.0.1:${toString myConstants.services.immich.port}/api/server/ping";
+          url = "http://172.17.0.1:${toString myConstants.services.immich.port}/api/server/ping";
           conditions = [ "[STATUS] == 200" "[BODY].res == pong" ];
         })
         (mkEndpoint {
@@ -123,12 +123,12 @@ in
         (mkEndpoint {
           name = "FileBrowser Quantum";
           group = "Media";
-          url = "http://127.0.0.1:${toString myConstants.services.filebrowser-quantum.port}";
+          url = "http://172.17.0.1:${toString myConstants.services.filebrowser-quantum.port}";
         })
         (mkEndpoint {
           name = "OnlyOffice";
           group = "Media";
-          url = "http://127.0.0.1:${toString myConstants.services.onlyoffice.port}/healthcheck";
+          url = "http://172.17.0.1:${toString myConstants.services.onlyoffice.port}/healthcheck";
           conditions = [ "[STATUS] == 200" ];
         })
 
@@ -136,7 +136,7 @@ in
         (mkEndpoint {
           name = "qBittorrent";
           group = "Downloads";
-          url = "http://127.0.0.1:${toString myConstants.services.qbittorrent.port}";
+          url = "http://172.17.0.1:${toString myConstants.services.qbittorrent.port}";
         })
         (mkEndpoint {
           name = "AriaNg";
@@ -147,25 +147,25 @@ in
         (mkEndpoint {
           name = "Sonarr";
           group = "Downloads";
-          url = "http://127.0.0.1:${toString myConstants.services.sonarr.port}/ping";
+          url = "http://172.17.0.1:${toString myConstants.services.sonarr.port}/ping";
           conditions = [ "[STATUS] == 200" ];
         })
         (mkEndpoint {
           name = "Radarr";
           group = "Downloads";
-          url = "http://127.0.0.1:${toString myConstants.services.radarr.port}/ping";
+          url = "http://172.17.0.1:${toString myConstants.services.radarr.port}/ping";
           conditions = [ "[STATUS] == 200" ];
         })
         (mkEndpoint {
           name = "Prowlarr";
           group = "Downloads";
-          url = "http://127.0.0.1:${toString myConstants.services.prowlarr.port}/ping";
+          url = "http://172.17.0.1:${toString myConstants.services.prowlarr.port}/ping";
           conditions = [ "[STATUS] == 200" ];
         })
         (mkEndpoint {
           name = "Byparr";
           group = "Downloads";
-          url = "http://127.0.0.1:${toString myConstants.services.byparr.port}/health";
+          url = "http://172.17.0.1:${toString myConstants.services.byparr.port}/health";
           conditions = [ "[STATUS] < 500" ];
         })
         (mkEndpoint {
@@ -262,7 +262,7 @@ in
         (mkEndpoint {
           name = "Local Finance";
           group = "Apps";
-          url = "http://127.0.0.1:${toString myConstants.services.finance.port}";
+          url = "http://172.17.0.1:${toString myConstants.services.finance.port}";
           conditions = [ "[STATUS] < 500" ];
         })
         (mkEndpoint {
@@ -284,7 +284,7 @@ in
         (mkEndpoint {
           name = "RomM";
           group = "Apps";
-          url = "http://127.0.0.1:${toString myConstants.services.romm.port}";
+          url = "http://172.17.0.1:${toString myConstants.services.romm.port}";
         })
         # (mkEndpoint {
         #   name = "Wanderer";
@@ -344,8 +344,7 @@ in
         (mkEndpoint {
           name = "Whats Up Docker";
           group = "Monitoring";
-          # whats-up-docker binds strictly to 172.17.0.1
-          url = "http://172.17.0.1:${toString myConstants.services.whats-up-docker.port}";
+          url = "http://127.0.0.1:${toString myConstants.services.whats-up-docker.port}";
         })
       ];
     };

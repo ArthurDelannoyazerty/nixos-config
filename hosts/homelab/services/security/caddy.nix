@@ -17,7 +17,7 @@ let
   authentikMiddleware = ''
     # A. Handle Authentik Outpost (Bypass Auth)
     handle /outpost.goauthentik.io/* {
-      reverse_proxy 172.17.0.1:${toString myConstants.services.authentik.port}
+      reverse_proxy 127.0.0.1:${toString myConstants.services.authentik.port}
     }
 
     # B. Auth Check (Forward to Authentik)
@@ -67,7 +67,7 @@ in
         extraConfig = ''
           log
           ${privateOnly}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.authentik.port} {
+          reverse_proxy 127.0.0.1:${toString myConstants.services.authentik.port} {
             header_up Host {host}
             header_up X-Real-IP {remote}
             header_up X-Forwarded-For {remote}
@@ -81,7 +81,7 @@ in
         extraConfig = ''
           log
           ${privateOnly}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.homepage.port}
+          reverse_proxy 127.0.0.1:${toString myConstants.services.homepage.port}
         '';
       };
 
@@ -151,7 +151,7 @@ in
           log
           ${privateOnly}
           ${authentikMiddleware}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.obsidian2docmost.port}
+          reverse_proxy 127.0.0.1:${toString myConstants.services.obsidian2docmost.port}
         '';
       };
 
@@ -186,7 +186,7 @@ in
           ${privateOnly}
           ${authentikMiddleware}
           
-          reverse_proxy 172.17.0.1:${toString myConstants.services.firefox.port} {
+          reverse_proxy 127.0.0.1:${toString myConstants.services.firefox.port} {
             header_up Host {host}
             header_up X-Real-IP {remote}
           }
@@ -222,14 +222,14 @@ in
 
           # 1. Bypass Authentik for the RPC endpoint (Secured by RPC_SECRET)
           handle /jsonrpc* {
-            reverse_proxy 172.17.0.1:${toString myConstants.services.ariang.rpc-port}
+            reverse_proxy 127.0.0.1:${toString myConstants.services.ariang.rpc-port}
           }
 
           # 2. Protect the rest of the AriaNg UI with Authentik
           handle {
             # A. Handle Authentik Outpost (Bypass Auth)
             handle /outpost.goauthentik.io/* {
-              reverse_proxy 172.17.0.1:${toString myConstants.services.authentik.port}
+              reverse_proxy 127.0.0.1:${toString myConstants.services.authentik.port}
             }
 
             # B. Auth Check (Forward to Authentik)
@@ -240,7 +240,7 @@ in
             }
             
             # C. Actually proxy to AriaNg
-            reverse_proxy 172.17.0.1:${toString myConstants.services.ariang.port}
+            reverse_proxy 127.0.0.1:${toString myConstants.services.ariang.port}
           }
 
           # 3. Redirect to Login if Unauthorized (401) - MUST BE OUTSIDE `handle`
@@ -258,7 +258,7 @@ in
         extraConfig = ''
           log
           ${privateOnly}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.vikunja.port} 
+          reverse_proxy 127.0.0.1:${toString myConstants.services.vikunja.port} 
         '';
       };
 
@@ -299,7 +299,7 @@ in
           log
           ${privateOnly}
           ${authentikMiddleware}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.whats-up-docker.port}
+          reverse_proxy 127.0.0.1:${toString myConstants.services.whats-up-docker.port}
         '';
       };
 
@@ -339,7 +339,7 @@ in
           log
           ${privateOnly}
           ${authentikMiddleware}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.suwayomi.port}
+          reverse_proxy 127.0.0.1:${toString myConstants.services.suwayomi.port}
         '';
       };
 
@@ -349,7 +349,7 @@ in
           log
           ${privateOnly}
           ${authentikMiddleware}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.cleanuparr.port}
+          reverse_proxy 127.0.0.1:${toString myConstants.services.cleanuparr.port}
         '';
       };
 
@@ -369,7 +369,7 @@ in
           log
           ${privateOnly}
           ${authentikMiddleware}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.feishin.port}
+          reverse_proxy 127.0.0.1:${toString myConstants.services.feishin.port}
         '';
       };
 
@@ -441,7 +441,7 @@ in
           log
           ${privateOnly}
           ${authentikMiddleware}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.navidrome-importer.port}
+          reverse_proxy 127.0.0.1:${toString myConstants.services.navidrome-importer.port}
         '';
       };
 
@@ -450,7 +450,7 @@ in
         extraConfig = ''
           log
           ${privateOnly}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.komga.port}
+          reverse_proxy 127.0.0.1:${toString myConstants.services.komga.port}
         '';
       };
 
@@ -503,7 +503,7 @@ in
         extraConfig = ''
           log
           ${privateOnly}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.seerr.port}
+          reverse_proxy 127.0.0.1:${toString myConstants.services.seerr.port}
         '';
       };
 
@@ -541,7 +541,7 @@ in
           ${privateOnly}
           
           # Native OIDC is used here, so we don't apply authentikMiddleware
-          reverse_proxy 172.17.0.1:${toString myConstants.services.freshrss.port} {
+          reverse_proxy 127.0.0.1:${toString myConstants.services.freshrss.port} {
             header_up Host {host}
             header_up X-Real-IP {remote}
             header_up X-Forwarded-For {remote}
@@ -580,14 +580,14 @@ in
           
           # 1. Allow external webhooks to bypass Authentik SSO
           handle /webhook/* {
-            reverse_proxy 172.17.0.1:${toString myConstants.services.n8n.port}
+            reverse_proxy 127.0.0.1:${toString myConstants.services.n8n.port}
           }
 
           # 2. Protect the rest of the n8n UI with Authentik
           handle {
             # A. Handle Authentik Outpost (Bypass Auth)
             handle /outpost.goauthentik.io/* {
-              reverse_proxy 172.17.0.1:${toString myConstants.services.authentik.port}
+              reverse_proxy 127.0.0.1:${toString myConstants.services.authentik.port}
             }
 
             # B. Auth Check (Forward to Authentik)
@@ -598,7 +598,7 @@ in
             }
             
             # C. Actually proxy to n8n
-            reverse_proxy 172.17.0.1:${toString myConstants.services.n8n.port}
+            reverse_proxy 127.0.0.1:${toString myConstants.services.n8n.port}
           }
 
           # 3. Redirect to Login if Unauthorized (401) - MUST BE OUTSIDE `handle`
@@ -646,7 +646,7 @@ in
           log
           ${privateOnly}
           ${authentikMiddleware}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.forgejo.port}
+          reverse_proxy 127.0.0.1:${toString myConstants.services.forgejo.port}
         '';
       };
 
@@ -664,7 +664,7 @@ in
         extraConfig = ''
           log
           ${privateOnly}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.wanderer.port} {
+          reverse_proxy 127.0.0.1:${toString myConstants.services.wanderer.port} {
             header_up Host {host}
             header_up X-Real-IP {remote}
             header_up X-Forwarded-For {remote}
@@ -678,7 +678,7 @@ in
         extraConfig = ''
           log
           ${privateOnly}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.wanderer-db.port} {
+          reverse_proxy 127.0.0.1:${toString myConstants.services.wanderer-db.port} {
             header_up Host {host}
             header_up X-Real-IP {remote}
             header_up X-Forwarded-For {remote}
@@ -693,7 +693,7 @@ in
           log
           ${privateOnly}
           ${authentikMiddleware}
-          reverse_proxy 172.17.0.1:${toString myConstants.services.scanopy.port}
+          reverse_proxy 127.0.0.1:${toString myConstants.services.scanopy.port}
         '';
       };
 

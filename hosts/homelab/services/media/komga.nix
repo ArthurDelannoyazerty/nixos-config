@@ -4,7 +4,7 @@
   virtualisation.oci-containers.containers."${myConstants.services.komga.containerName}" = {
     image = "gotson/komga:${myConstants.services.komga.version}";
 
-    ports = [ "${toString myConstants.services.komga.port}:25600" ];
+    ports = [ "127.0.0.1:${toString myConstants.services.komga.port}:25600" ];
 
     environmentFiles = [
       "${myConstants.paths.servicesSSD}/komga/secrets.env"

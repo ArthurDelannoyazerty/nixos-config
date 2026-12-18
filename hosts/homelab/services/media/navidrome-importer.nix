@@ -6,7 +6,7 @@
 
     # App listens on 8008 inside the container.
     ports = [
-      "0.0.0.0:${toString myConstants.services.navidrome-importer.port}:8008"
+      "127.0.0.1:${toString myConstants.services.navidrome-importer.port}:8008"
     ];
 
     environment = {

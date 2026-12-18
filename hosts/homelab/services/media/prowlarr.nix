@@ -4,7 +4,7 @@
   virtualisation.oci-containers.containers."${myConstants.services.prowlarr.containerName}" = {
     image = "lscr.io/linuxserver/prowlarr:${myConstants.services.prowlarr.version}";
 
-    ports = [ (myConstants.bind myConstants.services.prowlarr.port) ];
+    ports = [ (myConstants.bindDocker myConstants.services.prowlarr.port) ];
 
     environment = { 
       PUID = "1000"; 

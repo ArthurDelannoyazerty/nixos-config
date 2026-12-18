@@ -45,7 +45,7 @@ in
         myConstants.services.scanopy-db.containerName 
         myConstants.services.scanopy-daemon.containerName
       ];
-      ports = [ (myConstants.bind myConstants.services.scanopy.port) ];
+      ports = [ (myConstants.bindLocal myConstants.services.scanopy.port) ];
       environment = {
         SCANOPY_LOG_LEVEL = "info";
         SCANOPY_WEB_EXTERNAL_PATH = "/app/static";

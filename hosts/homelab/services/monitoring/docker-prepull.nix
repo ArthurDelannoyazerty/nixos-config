@@ -2,7 +2,7 @@
 
 let
   prepullEnvFile = "${myConstants.paths.servicesSSD}/whats-up-docker/prepull.env";
-  wudUrl = "http://${myConstants.dockerSocketProxy}:${toString myConstants.services.whats-up-docker.port}";
+  wudUrl = "http://127.0.0.1:${toString myConstants.services.whats-up-docker.port}";
   wudUnit = "${config.virtualisation.oci-containers.backend}-${myConstants.services.whats-up-docker.containerName}.service";
 
   # Containers excluded from nightly pre-pull and cleanup:

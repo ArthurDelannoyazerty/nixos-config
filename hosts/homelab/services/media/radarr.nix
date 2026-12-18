@@ -4,7 +4,7 @@
   virtualisation.oci-containers.containers."${myConstants.services.radarr.containerName}" = {
     image = "lscr.io/linuxserver/radarr:${myConstants.services.radarr.version}";
 
-    ports = [ (myConstants.bind myConstants.services.radarr.port) ];
+    ports = [ (myConstants.bindDocker myConstants.services.radarr.port) ];
 
     environment = { 
       PUID = "1000"; 

@@ -18,7 +18,7 @@
   virtualisation.oci-containers.containers = {
     ${myConstants.services.romm.containerName} = {
       image = "ghcr.io/rommapp/romm:${toString myConstants.services.romm.version}";
-      ports =[ "0.0.0.0:${toString myConstants.services.romm.port}:8080" ];
+      ports =[ "${myConstants.dockerSocketProxy}:${toString myConstants.services.romm.port}:8080" ];
       environmentFiles = [ "${myConstants.paths.servicesSSD}/romm/secrets/secrets.env" ];
       environment = {
         DB_HOST = "romm-db";

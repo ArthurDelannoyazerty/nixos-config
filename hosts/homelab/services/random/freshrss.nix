@@ -7,7 +7,7 @@ in
   virtualisation.oci-containers.containers.${myConstants.services.freshrss.containerName} = {
     image = "freshrss/freshrss:${myConstants.services.freshrss.version}";
     
-    ports = [ "0.0.0.0:${toString myConstants.services.freshrss.port}:80" ];
+    ports = [ "127.0.0.1:${toString myConstants.services.freshrss.port}:80" ];
     
     environment = {
       TZ = "Europe/Paris";

@@ -6,7 +6,7 @@
     image = "ghcr.io/arthurdelannoyazerty/local-finance:${myConstants.services.finance.version}";
     
     # We map your custom host port (8501) to the container's internal port (8501)
-    ports = [ "0.0.0.0:${toString myConstants.services.finance.port}:8000" ];
+    ports = [ "${myConstants.dockerSocketProxy}:${toString myConstants.services.finance.port}:8000" ];
     
     environment = {
       TZ = "Europe/Paris";

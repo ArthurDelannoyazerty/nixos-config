@@ -8,7 +8,7 @@
 
   virtualisation.oci-containers.containers.${myConstants.services.n8n.containerName} = {
     image = "docker.n8n.io/n8nio/n8n:${myConstants.services.n8n.version}";
-    ports =[ "0.0.0.0:${toString myConstants.services.n8n.port}:5678" ];
+    ports =[ "127.0.0.1:${toString myConstants.services.n8n.port}:5678" ];
     volumes =[
       "${myConstants.paths.servicesSSD}/n8n:/home/node/.n8n"
     ];

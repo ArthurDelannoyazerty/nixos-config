@@ -12,7 +12,7 @@ in
     image = "getmeili/meilisearch:${myConstants.services.wanderer-search.version}";
     autoStart = false;
 
-    ports =[ (myConstants.bind myConstants.services.wanderer-search.port) ];
+    ports =[ (myConstants.bindDocker myConstants.services.wanderer-search.port) ];
     
     environmentFiles = [ secretEnvFile ];
     
@@ -34,7 +34,7 @@ in
     image = "flomp/wanderer-db:${myConstants.services.wanderer-db.version}";
     autoStart = false;
 
-    ports =[ (myConstants.bind myConstants.services.wanderer-db.port) ];
+    ports =[ (myConstants.bindLocal myConstants.services.wanderer-db.port) ];
 
     dependsOn = [ myConstants.services.wanderer-search.containerName ];
     
@@ -57,7 +57,7 @@ in
     image = "flomp/wanderer-web:${myConstants.services.wanderer.version}";
     autoStart = false;
 
-    ports =[ "0.0.0.0:${toString myConstants.services.wanderer.port}:3000" ];
+    ports =[ "127.0.0.1:${toString myConstants.services.wanderer.port}:3000" ];
     
     dependsOn = [ myConstants.services.wanderer-db.containerName ];
     

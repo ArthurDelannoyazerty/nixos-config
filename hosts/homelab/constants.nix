@@ -8,9 +8,12 @@ rec {
   tailscaleServerName = "nixos-homelab"; 
 
   dockerSocketProxy = "172.17.0.1";
-  
-  # Usage: bind 8501 -> "172.17.0.1:8501:8501"
-  bind = port: "0.0.0.0:${toString port}:${toString port}";
+
+  # Reachable only from the host (Caddy, Gatus, Quartz, systemd)
+  bindLocal = port: "127.0.0.1:${toString port}:${toString port}";
+
+  # Reachable from host + other Docker containers over docker0 (NOT LAN)
+  bindDocker = port: "${dockerSocketProxy}:${toString port}:${toString port}";
 
   paths = {
     # 1. Fast SSD Storage (Configs, Redis, Postgres DBs)

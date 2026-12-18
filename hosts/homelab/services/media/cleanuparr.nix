@@ -8,9 +8,7 @@
   virtualisation.oci-containers.containers."${myConstants.services.cleanuparr.containerName}" = {
     image = "ghcr.io/cleanuparr/cleanuparr:${myConstants.services.cleanuparr.version}";
 
-    ports = [ 
-      (myConstants.bind myConstants.services.cleanuparr.port) 
-    ];
+    ports = [ (myConstants.bindLocal myConstants.services.cleanuparr.port) ];
 
     environment = {
       PORT = toString myConstants.services.cleanuparr.port;

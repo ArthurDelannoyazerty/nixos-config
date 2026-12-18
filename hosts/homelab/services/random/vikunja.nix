@@ -6,7 +6,7 @@
   # Container Configuration
   virtualisation.oci-containers.containers.${myConstants.services.vikunja.containerName} = {
     image = "vikunja/vikunja:${myConstants.services.vikunja.version}";
-    ports = [ (myConstants.bind myConstants.services.vikunja.port) ];
+    ports = [ (myConstants.bindLocal myConstants.services.vikunja.port) ];
 
     environmentFiles = [
       "${myConstants.paths.servicesSSD}/vikunja/secret.env"

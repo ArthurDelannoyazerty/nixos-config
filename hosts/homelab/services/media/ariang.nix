@@ -5,8 +5,8 @@
     image = "hurlenko/aria2-ariang:${myConstants.services.ariang.version}";
     
     ports = [ 
-      "0.0.0.0:${toString myConstants.services.ariang.port}:8080"      # Web UI
-      "0.0.0.0:${toString myConstants.services.ariang.rpc-port}:6800" # RPC Endpoint
+      "127.0.0.1:${toString myConstants.services.ariang.port}:8080"      # Web UI
+      "127.0.0.1:${toString myConstants.services.ariang.rpc-port}:6800" # RPC Endpoint
     ];
     
     environment = {

@@ -5,8 +5,7 @@
     image = "lscr.io/linuxserver/firefox:${myConstants.services.firefox.version}";
     autoStart = false;
 
-    # We map your custom host port to the container's internal HTTP port (3000)
-    ports = [ "0.0.0.0:${toString myConstants.services.firefox.port}:3000" ];
+    ports = [ "127.0.0.1:${toString myConstants.services.firefox.port}:3000" ];
     
     environment = {
       PUID = "1000";

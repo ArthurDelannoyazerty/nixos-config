@@ -4,7 +4,7 @@
   virtualisation.oci-containers.containers.${myConstants.services.feishin.containerName} = {
     image = "ghcr.io/jeffvli/feishin:${myConstants.services.feishin.version}";
     
-    ports = [ (myConstants.bind myConstants.services.feishin.port) ];
+    ports = [ (myConstants.bindLocal myConstants.services.feishin.port) ];
 
     environment = {
       SERVER_NAME = "Navidrome";

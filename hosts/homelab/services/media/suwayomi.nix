@@ -9,7 +9,7 @@
   virtualisation.oci-containers.containers."${myConstants.services.suwayomi.containerName}" = {
     image = "ghcr.io/suwayomi/tachidesk:${myConstants.services.suwayomi.version}";
 
-    ports =[ (myConstants.bind myConstants.services.suwayomi.port) ];
+    ports =[ (myConstants.bindLocal myConstants.services.suwayomi.port) ];
 
     environment = {
       TZ = "Europe/Paris";

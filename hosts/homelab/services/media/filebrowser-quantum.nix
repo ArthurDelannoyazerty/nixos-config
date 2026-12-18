@@ -112,7 +112,7 @@ in
     };
 
     ports =[
-      "0.0.0.0:${toString myConstants.services.filebrowser-quantum.port}:80"
+      "${myConstants.dockerSocketProxy}:${toString myConstants.services.filebrowser-quantum.port}:80"
     ];
 
     extraOptions = [

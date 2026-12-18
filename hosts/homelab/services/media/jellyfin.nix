@@ -11,7 +11,7 @@
     image = "lscr.io/linuxserver/jellyfin:${myConstants.services.jellyfin.version}";
 
     ports = [ 
-      (myConstants.bind myConstants.services.jellyfin.port) 
+      (myConstants.bindDocker myConstants.services.jellyfin.port) 
       
       # Optional but recommended by official docs: 
       # Allows clients on your local network to auto-discover the server

@@ -37,7 +37,7 @@ in
         myConstants.services.authentik-db.containerName
       ];
       cmd = [ "server" ];
-      ports = [ (myConstants.bind myConstants.services.authentik.port) ];
+      ports = [ (myConstants.bindLocal myConstants.services.authentik.port) ];
 
       environment = commonEnv // {
         AUTHENTIK_LISTEN__HTTP = "0.0.0.0:${toString myConstants.services.authentik.port}";

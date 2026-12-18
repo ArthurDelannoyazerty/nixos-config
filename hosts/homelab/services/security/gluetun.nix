@@ -16,17 +16,11 @@
     ];
 
     ports = [ 
-      # Expose the HTTP Control Server API (Not a Web Page)
-      (myConstants.bind myConstants.services.gluetun.port)
+      (myConstants.bindLocal myConstants.services.gluetun.port)
 
       # ⚠️ IMPORTANT ROUTING NOTE ⚠️
       # If you route other containers (like qBittorrent/Prowlarr) through Gluetun,
       # you MUST expose their ports HERE, and delete the ports from their own config!
-      # 
-      # Example for qBittorrent (8095 = WebUI, 6881 = Torrent peers)
-      # "0.0.0.0:8095:8095"
-      # "0.0.0.0:6881:6881/tcp"
-      # "0.0.0.0:6881:6881/udp"
     ];
 
     environment = {

@@ -732,7 +732,7 @@ in
 {
   virtualisation.oci-containers.containers.${myConstants.services.homepage.containerName} = {
     image = "ghcr.io/gethomepage/homepage:${myConstants.services.homepage.version}";
-    ports = [ (myConstants.bind myConstants.services.homepage.port) ];
+    ports = [ (myConstants.bindLocal myConstants.services.homepage.port) ];
 
     dependsOn = [ "socket-proxy" ];
     

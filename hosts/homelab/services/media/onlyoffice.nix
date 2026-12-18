@@ -13,7 +13,7 @@
     ];
 
     ports =[
-      "0.0.0.0:${toString myConstants.services.onlyoffice.port}:80"
+      "${myConstants.dockerSocketProxy}:${toString myConstants.services.onlyoffice.port}:80"
     ];
 
     extraOptions = [

@@ -4,7 +4,7 @@
   virtualisation.oci-containers.containers."${myConstants.services.sonarr.containerName}" = {
     image = "lscr.io/linuxserver/sonarr:${myConstants.services.sonarr.version}";
 
-    ports = [ (myConstants.bind myConstants.services.sonarr.port) ];
+    ports = [ (myConstants.bindDocker myConstants.services.sonarr.port) ];
 
     environment = { 
       PUID = "1000"; 
