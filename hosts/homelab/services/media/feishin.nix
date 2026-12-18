@@ -11,9 +11,6 @@
       SERVER_TYPE = "navidrome"; 
       SERVER_URL = "https://${myConstants.services.navidrome.subdomain}.${myConstants.publicDomain}";
 
-      # ~6 months (182.5 days = 4380h, or 4320h for 180 days)
-      ND_SESSIONTIMEOUT = "4380h";
-
       SERVER_LOCK = "true";         # Cleaner login (hides server URL editing)
       ANALYTICS_DISABLED = "true";  # Disables built-in Umami tracking script
     };

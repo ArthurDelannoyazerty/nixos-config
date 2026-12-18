@@ -12,7 +12,8 @@
 
       ND_SCANSCHEDULE = "1h";
       ND_LOGLEVEL = "info";
-      ND_SESSIONTIMEOUT = "24h";
+      # ~6 months (182.5 days = 4380h, or 4320h for 180 days)
+      ND_SESSIONTIMEOUT = "4380h";
       ND_BASEURL = "";
 
       ND_UICOVERARTSIZE = "500";
