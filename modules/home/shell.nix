@@ -41,6 +41,7 @@ in
     enableBashIntegration = false; # Initialized in dotfiles/bash/.bashrc
     nix-direnv.enable = true;
     config.global.load_dotenv = true;
+    hide_env_diff = true;
 
     stdlib = ''
       if command -v devenv >/dev/null 2>&1; then

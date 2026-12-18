@@ -200,7 +200,7 @@ enter_accept = true
 ATUIN
     printf 'source %s/share/nix-direnv/direnvrc\nif command -v devenv >/dev/null 2>&1; then\n  eval "$(devenv direnvrc)"\nfi\n' \
       '${pkgs.nix-direnv}' > "$out/etc/devcontainer/direnvrc"
-    printf '[global]\nload_dotenv = true\n' > "$out/etc/devcontainer/direnv.toml"
+    printf '[global]\nload_dotenv = true\nhide_env_diff = true\n' > "$out/etc/devcontainer/direnv.toml"
     # Retain all runtime-library references in the copied / GC-rooted closure.
     printf '%s\n' '${compatibilityPath}' '${loader}' > "$out/etc/devcontainer/compatibility-paths"
   '';

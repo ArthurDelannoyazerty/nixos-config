@@ -166,7 +166,7 @@ if exists direnv; then
     _direnv_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/direnv"
     if [ ! -e "$_direnv_cfg/direnv.toml" ]; then
         mkdir -p "$_direnv_cfg" 2>/dev/null &&
-        printf '[global]\nload_dotenv = true\n' > "$_direnv_cfg/direnv.toml" 2>/dev/null
+        printf '[global]\nload_dotenv = true\nhide_env_diff = true\n' > "$_direnv_cfg/direnv.toml" 2>/dev/null
     fi
     if [ ! -e "$_direnv_cfg/direnvrc" ] && exists devenv; then
         mkdir -p "$_direnv_cfg" 2>/dev/null &&
