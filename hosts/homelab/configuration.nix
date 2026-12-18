@@ -35,6 +35,7 @@
     /* ------------------------------- MONITORING ------------------------------- */
     ./services/monitoring/alloy.nix 
     ./services/monitoring/borgmatic.nix
+    ./services/monitoring/docker-prepull.nix
     ./services/monitoring/gatus.nix
     ./services/monitoring/grafana.nix 
     ./services/monitoring/loki.nix
