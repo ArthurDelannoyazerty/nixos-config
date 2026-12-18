@@ -26,9 +26,8 @@
     after = [ "network.target" ];
 
     serviceConfig = {
-      ExecStart =
-        "${pkgs.webhook}/bin/webhook -hooks /etc/webhook/hooks.json -ip 127.0.0.1 -port 9001";
-
+      EnvironmentFile = "${myConstants.paths.servicesSSD}/quartz/secrets.env";
+      ExecStart = "${pkgs.webhook}/bin/webhook -hooks /etc/webhook/hooks.json -template -verbose -ip 172.17.0.1 -port 9001";
       User = "root";
     };
   };
@@ -36,21 +35,40 @@
   environment.etc."webhook/hooks.json".text = builtins.toJSON [
     {
       id = "rebuild-quartz";
-
       execute-command = "/run/current-system/sw/bin/systemctl";
-
       pass-arguments-to-command = [
-        {
-          source = "string";
-          name = "start";
-        }
-        {
-          source = "string";
-          name = "build-quartz.service";
-        }
+        { source = "string"; name = "start"; }
+        { source = "string"; name = "--no-block"; }
+        { source = "string"; name = "build-quartz.service"; }
       ];
+      trigger-rule = {
+        and = [
+          {
+            match = {
+              type = "payload-hash-sha256";
+              secret = "{{ getenv \"QUARTZ_WEBHOOK_SECRET\" | js }}";
+              parameter = {
+                source = "header";
+                name = "X-Forgejo-Signature";
+              };
+            };
+          }
+          {
+            match = {
+              type = "value";
+              value = "push";
+              parameter = {
+                source = "header";
+                name = "X-Forgejo-Event";
+              };
+            };
+          }
+        ];
+      };
     }
-  ];
+  ];  
+
+
 
   # ---------------------------------------------------------------------------
   # Quartz build service
@@ -247,6 +265,7 @@
         echo "Using vault branch: $DEFAULT_BRANCH"
 
         git checkout \
+          -f \
           -B "$DEFAULT_BRANCH" \
           "origin/$DEFAULT_BRANCH"
 

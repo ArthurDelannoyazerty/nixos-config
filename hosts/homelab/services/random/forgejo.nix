@@ -40,7 +40,7 @@ in
       # Your custom port helper binds 8083:8083, so the container must listen on 8083 internally
       FORGEJO__server__HTTP_PORT = toString myConstants.services.forgejo.port;
       
-      FORGEJO__webhook__ALLOWED_HOST_LIST = "127.0.0.1";
+      FORGEJO__webhook__ALLOWED_HOST_LIST = "172.17.0.1";
       
       FORGEJO__mirror__ENABLED = "true";
       FORGEJO__mirror__DEFAULT_INTERVAL = "8h";
