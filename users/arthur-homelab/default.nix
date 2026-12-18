@@ -8,11 +8,8 @@
     extraGroups = [ "wheel" "networkmanager" "docker" ]; 
     shell = pkgs.bash;
     
-    openssh.authorizedKeys.keyFiles = [
-      (builtins.fetchurl {
-        url = "https://github.com/ArthurDelannoyazerty.keys";
-        sha256 = "015yna27qs3jgm4v0xgq5pr8kapad3b126f4309m4p712h6mr14w";
-      })
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG2RiQ1/cp72Z7cEZ045o5qs9sbf9uW+N197PAsLsv/0"
     ];
   };
 
