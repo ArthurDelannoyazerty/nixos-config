@@ -1,6 +1,10 @@
 { config, pkgs, myConstants, ... }:
 
 {
+  systemd.tmpfiles.rules = [
+    "d ${myConstants.paths.servicesSSD}/navidrome-importer/state/tmp 0755 1000 1000 -"
+  ];
+
   virtualisation.oci-containers.containers.${myConstants.services.navidrome-importer.containerName} = {
     image = "ghcr.io/arthurdelannoyazerty/yt-navidrome:${myConstants.services.navidrome-importer.version}";
 
@@ -18,9 +22,10 @@
       # Navidrome music library.
       NAVIDROME_LIB_DIR = "/data/library";
 
-      # Keep SQLite/ffmpeg/Python temp files in RAM instead of overlay2 on the 4TB HDD.
+      # Keep SQLite temp files in RAM tmpfs, while giving large uv wheel
+      # extractions SSD space so they can never fill SQLite's /tmp.
       SQLITE_TMPDIR = "/tmp";
-      TMPDIR = "/tmp";
+      TMPDIR = "/data/state/tmp";
 
       # Empty = preserve yt-dlp's maintained/default player-client behavior.
       YT_PLAYER_CLIENTS = "";
