@@ -80,6 +80,21 @@ let
         printf '%s\n' "''${r#library/}"
       }
 
+      pull_with_retry() {
+        local img="$1"
+        local attempt
+        for attempt in 1 2 3; do
+          if docker pull --quiet "$img"; then
+            return 0
+          fi
+          if [ "$attempt" -lt 3 ]; then
+            echo "  Pull attempt $attempt/3 failed for $img; retrying in $((attempt * 15))s..." >&2
+            sleep $((attempt * 15))
+          fi
+        done
+        return 1
+      }
+
       resp_file=""
       gatus_pushed=0
 
@@ -163,7 +178,7 @@ let
           echo "[$name] Already pre-pulled: $target_image"
         else
           echo "[$name] Pulling update ($current_tag -> $new_tag): $target_image"
-          if ! docker pull --quiet "$target_image"; then
+          if ! pull_with_retry "$target_image"; then
             echo "[$name] Warning: failed to pull $target_image" >&2
             pull_failed_repos["$norm_repo"]=1
           fi
@@ -296,6 +311,7 @@ in
 
     timerConfig = {
       OnCalendar = "*-*-* 04:00:00";
+      RandomizedDelaySec = "15m";
       Persistent = false;
       Unit = "docker-prepull.service";
     };
