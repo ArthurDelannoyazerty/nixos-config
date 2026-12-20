@@ -18,6 +18,10 @@
       # Navidrome music library.
       NAVIDROME_LIB_DIR = "/data/library";
 
+      # Keep SQLite/ffmpeg/Python temp files in RAM instead of overlay2 on the 4TB HDD.
+      SQLITE_TMPDIR = "/tmp";
+      TMPDIR = "/tmp";
+
       # Empty = preserve yt-dlp's maintained/default player-client behavior.
       YT_PLAYER_CLIENTS = "";
 
@@ -32,10 +36,10 @@
       # Alternative: "discovery".
       PLAYLIST_ORDER = "source";
 
-      # Nightly yt-dlp runtime update.
+      # Nightly yt-dlp runtime update (shifted away from docker-prepull at 04:00).
       # This does NOT restart FastAPI.
       YTDLP_UPDATE_ENABLED = "true";
-      YTDLP_UPDATE_TIME = "04:00";
+      YTDLP_UPDATE_TIME = "05:00";
       TZ = "Europe/Paris";
     };
 
@@ -55,6 +59,14 @@
       # Downloaded/tagged music goes directly into Navidrome's library.
       # This child bind mount overrides /data/library from the /data parent mount.
       "${myConstants.paths.disk4TB}/media/music:/data/library"
+    ];
+
+    extraOptions = [
+      "--tmpfs=/var/tmp:rw,nosuid,size=128m"
+      "--tmpfs=/tmp:rw,nosuid,size=256m"
+      "--memory=2g"
+      "--memory-reservation=256m"
+      "--cpus=1.5"
     ];
   };
 }

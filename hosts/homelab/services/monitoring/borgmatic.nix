@@ -65,9 +65,9 @@ in
         "*.backup"                  # Ignore temporary backup files
 
         # Immich metadatas (Don't backup things Immich can automatically regenerate)
-      "*/immich/model-cache/*"
-      "*/immich/photos/thumbs/*"
-      "*/immich/photos/encoded-video/*"
+        "*/immich/model-cache/*"
+        "*/immich/photos/thumbs/*"
+        "*/immich/photos/encoded-video/*"
         
         # Media Server Metadata Caches (Optional, but saves SSD backup space)
         "*/jellyfin/metadata/*"
@@ -76,6 +76,13 @@ in
         # Torrent/Usenet Downloads (If you have a scratch/download folder in services)
         "*/qbittorrent/downloads/*"
         "*/sabnzbd/downloads/*"
+
+        # Navidrome Importer regenerable caches/runtimes/temp work
+        "*/navidrome-importer/state/uv-cache/*"
+        "*/navidrome-importer/state/runtimes/*"
+        "*/navidrome-importer/state/audio-analysis/runtime/*"
+        "*/navidrome-importer/state/audio-analysis/work/*"
+        "*/navidrome-importer/state/audio-editor/previews/*"
       ];
 
       compression = "zstd,3";       # Incredible compression with almost no CPU hit
