@@ -12,7 +12,6 @@
     /* ---------------------------------- MEDIA --------------------------------- */
     ./services/media/ariang.nix
     ./services/media/byparr.nix
-    # ./services/media/cobalt.nix
     ./services/media/cleanuparr.nix
     ./services/media/feishin.nix
     ./services/media/filebrowser-quantum.nix 
@@ -35,6 +34,7 @@
     /* ------------------------------- MONITORING ------------------------------- */
     ./services/monitoring/alloy.nix 
     ./services/monitoring/borgmatic.nix
+    ./services/monitoring/forgejo-mirror-check.nix
     ./services/monitoring/docker-prepull.nix
     ./services/monitoring/gatus.nix
     ./services/monitoring/grafana.nix 
