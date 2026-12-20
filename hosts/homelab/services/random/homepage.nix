@@ -240,9 +240,24 @@ let
             server: my-docker
             container: ${myConstants.services.romm.containerName}
             widget:
-              refreshInterval: 10000 
-              type: romm
-              url: ${internalHost}:${toString myConstants.services.romm.port}
+              refreshInterval: 10000
+              type: customapi
+              url: ${internalHost}:${toString myConstants.services.romm.port}/api/stats
+              headers:
+                Authorization: "Bearer {{HOMEPAGE_VAR_ROMM_KEY}}"
+              mappings:
+                - field: PLATFORMS
+                  label: Platforms
+                  format: number
+                - field: ROMS
+                  label: Games
+                  format: number
+                - field: SAVES
+                  label: Saves
+                  format: number
+                - field: STATES
+                  label: States
+                  format: number
         - Obsidian Notes:
             icon: obsidian.png
             href: https://${myConstants.services.quartz.subdomain}.${myConstants.publicDomain}

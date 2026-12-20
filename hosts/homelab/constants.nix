@@ -34,13 +34,13 @@ rec {
       port = 8012;
       rpc-port = 6800;
       subdomain = "ariang";
-      version = "1.3.14";
+      version = "1.3.15";
       containerName = "aria2-ariang";
     };
     authentik = {
       port = 9000;
       subdomain = "authentik";
-      version = "2026.8.0";
+      version = "2026.11.1";
       containerName = "authentik-server";
     };
     authentik-db = {
@@ -50,19 +50,19 @@ rec {
     };
     authentik-worker = {
       port = 9000;
-      version = "2026.8.0";
+      version = "2026.11.1";
       containerName = "authentik-worker";
     };
     byparr = {
       port = 8191;
       subdomain = "byparr";
-      version = "3.0.3";
+      version = "3.1.1";
       containerName = "byparr";
     };
     cleanuparr = {
       port = 11011;
       subdomain = "cleanuparr";
-      version = "2.10.5";
+      version = "2.11.3";
       containerName = "cleanuparr";
     };
     crafty-controller = {
@@ -80,7 +80,7 @@ rec {
     filebrowser-quantum = {
       port = 8088;
       subdomain = "filebrowser-quantum";
-      version = "2.0.2-stable";
+      version = "2.1.0-stable";
       containerName = "filebrowser-quantum";
     };
     finance = {
@@ -97,13 +97,13 @@ rec {
     forgejo = {
       port = 8083;
       subdomain = "forgejo";
-      version = "16.0.3";
+      version = "17.0.4";
       containerName = "forgejo";
     };
     freshrss = {
       port = 8084;
       subdomain = "freshrss";
-      version = "1.30.4";
+      version = "1.31.0";
       containerName = "freshrss";
     };
     gatus = {
@@ -123,14 +123,19 @@ rec {
     homepage = {
       port = 3000;
       subdomain = "homepage";
-      version = "v2.7.0";
+      version = "v2.10.0";
       containerName = "homepage";
     };
     immich = {
       port = 2283;
       subdomain = "immich";
-      version = "v3.3.5";
+      version = "v4.0.0";
       containerName = "immich-server";
+    };
+    immich-machine-learning = {
+      port = 2283;
+      version = "v4.0.0";
+      containerName = "immich-machine-learning";
     };
     immich-db = {
       port = 5433;
@@ -141,21 +146,16 @@ rec {
       version = "8-alpine";
       containerName = "immich-redis";
     };
-    immich-machine-learning = {
-      port = 2283;
-      version = "v3.3.5";
-      containerName = "immich-machine-learning";
-    };
     jellyfin = { 
       port = 8096; 
       subdomain = "jellyfin"; 
-      version = "version-12.0ubu2604";
+      version = "version-12.4ubu2604";
       containerName = "jellyfin";
     };
     komga = {
       port = 8089;
       subdomain = "komga";
-      version = "1.29.1";
+      version = "1.30.3";
       containerName = "komga";
     };
     litellm = {
@@ -179,13 +179,13 @@ rec {
     marimo = {
       port = 2718;
       subdomain = "marimo";
-      version = "0.24.0-sql";
+      version = "0.26.1-sql";
       containerName = "marimo";
     };
     marimo-apps = {
       port = 2719;
       subdomain = "marimo-apps";
-      version = "0.24.0-sql";
+      version = "0.26.1-sql";
       containerName = "marimo-apps";
     };
     marimo-public = {
@@ -226,7 +226,7 @@ rec {
     onlyoffice = {
       port = 8099;
       subdomain = "onlyoffice";
-      version = "9.3.1";
+      version = "10.0.0";
       containerName = "onlyoffice";
     };
     power-monitor = {
@@ -238,7 +238,7 @@ rec {
     prowlarr = { 
       port = 9696; 
       subdomain = "prowlarr"; 
-      version = "2.6.5";
+      version = "3.1.0";
       containerName = "prowlarr";
     };
     quartz = {
@@ -247,23 +247,23 @@ rec {
     qbittorrent = {
       port = 8095;
       subdomain = "qbittorrent";
-      version = "5.2.3";
+      version = "5.3.1";
       containerName = "qbittorrent";
     };
     radarr = { 
       port = 7878; 
       subdomain = "radarr";
-      version = "6.4.4";
+      version = "7.0.3";
       containerName = "radarr";
     };
     recyclarr = {
-      version = "8.7.1";
+      version = "9.2.0";
       containerName = "recyclarr";
     };
     romm = {
       port = 8085;
       subdomain = "romm";
-      version = "5.4.1";
+      version = "5.5.2";
       containerName = "romm";
     };
     romm-db = {
@@ -297,26 +297,26 @@ rec {
     seerr = { 
       port = 5055; 
       subdomain = "seerr";
-      version = "v3.4.1";
+      version = "v3.5.2";
       containerName = "seerr";
     };
     sonarr = { 
       port = 8989; 
       subdomain = "sonarr"; 
-      version = "4.0.19";
+      version = "4.0.20";
       containerName = "sonarr";
     };
     suwayomi = {
       port = 4567;
       subdomain = "suwayomi";
-      version = "v2.4.2366";
+      version = "v2.4.2512";
       containerName = "suwayomi";
     };
     stirling-pdf = {
       subdomain = "stirling-pdf";
       port = 8080;
       containerName = "stirling-pdf";
-      version = "2.14.2-fat";
+      version = "3.6.2-fat";
     };
     tranga = {
       port = 9660;
@@ -343,7 +343,7 @@ rec {
     vikunja = {
       port = 3456;
       subdomain = "vikunja";
-      version = "2.6.0";
+      version = "2.9.1";
       containerName = "vikunja";
     };
     wanderer = {
@@ -366,7 +366,7 @@ rec {
     whats-up-docker = {
       port = 3005;
       subdomain = "wud";
-      version = "9.10.1";
+      version = "9.11.0";
       containerName = "whats-up-docker";
     };
 

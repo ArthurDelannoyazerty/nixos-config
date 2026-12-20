@@ -41,6 +41,7 @@ in
 
       environment = commonEnv // {
         AUTHENTIK_LISTEN__HTTP = "0.0.0.0:${toString myConstants.services.authentik.port}";
+        AUTHENTIK_WEB__BASE_URL = "https://${myConstants.services.authentik.subdomain}.${myConstants.publicDomain}";
       };
       environmentFiles = [ envFile ];
       volumes = [ 

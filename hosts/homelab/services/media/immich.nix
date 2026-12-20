@@ -12,6 +12,7 @@ let
     REDIS_HOSTNAME = myConstants.services.immich-redis.containerName;
     IMMICH_MACHINE_LEARNING_URL = "http://immich-machine-learning:3003";
     TZ = "Europe/Paris";
+    IMMICH_HELMET_FILE = "false"; # For maptiler 
   };
 in
 {
@@ -31,6 +32,7 @@ in
       environmentFiles = [ envFile ];
       volumes = [
         "${myConstants.paths.services4TB}/immich/photos:/data"
+        "${myConstants.paths.servicesSSD}/immich/cache:/cache"
         "/etc/localtime:/etc/localtime:ro"
       ];
       extraOptions = [
@@ -97,6 +99,7 @@ in
     "d ${myConstants.paths.servicesSSD}/immich/postgres 0777 root root -"
     "d ${myConstants.paths.services4TB}/immich/photos 0777 root root -"
     "d ${myConstants.paths.servicesSSD}/immich/model-cache 0777 root root -"
+    "d ${myConstants.paths.servicesSSD}/immich/cache 0755 root root -"
   ];
 
 
