@@ -11,14 +11,21 @@
     scrapeConfigs =[
       {
         job_name = "netdata";
-        scrape_interval = "30s"; 
+        scrape_interval = "60s";
         metrics_path = "/api/v1/allmetrics";
         params = {
           format =[ "prometheus" ]; 
         };
         static_configs =[
           {
-            targets =[ "127.0.0.1:${toString myConstants.services.netdata.port}" ];
+            targets = [ "127.0.0.1:${toString myConstants.services.netdata.port}" ];
+          }
+        ];
+        metric_relabel_configs = [
+          {
+            source_labels = [ "__name__" ];
+            regex = "netdata_(app|user|usergroup|systemd_service|cgroup|prometheus_loki)_.*";
+            action = "drop";
           }
         ];
       }

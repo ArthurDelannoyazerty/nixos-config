@@ -25,7 +25,7 @@
         
         "update every" = 5;
         "memory mode" = "ram";
-        "history" = 3600;       # How much RAM to give Netdata's internal history (in MB)
+        "history" = 3600;
       };
 
       web = {
