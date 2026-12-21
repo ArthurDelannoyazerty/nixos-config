@@ -15,6 +15,7 @@ let
     "docker-${myConstants.services.scanopy-db.containerName}.service"
     "docker-${myConstants.services.scanopy-daemon.containerName}.service"
     "docker-${myConstants.services.scanopy.containerName}.service"
+    "docker-${myConstants.services.n8n.containerName}.service"
   ];
 
   unitsJsList = lib.concatMapStringsSep ", " (u: ''"${u}"'') managedUnits;
@@ -55,6 +56,7 @@ EOF
       write_entry "wanderer" "Wanderer"          "GPX Viewer & Trail Search"   "docker-${myConstants.services.wanderer.containerName}.service"
       write_entry "litellm"  "LiteLLM"           "LLM Gateway Proxy"           "docker-${myConstants.services.litellm.containerName}.service"
       write_entry "firefox"  "Firefox"           "Virtual Browser"             "docker-${myConstants.services.firefox.containerName}.service"
+      write_entry "n8n"      "n8n"               "Workflow Automation"         "docker-${myConstants.services.n8n.containerName}.service"
 
       if [ -f "${entityFile}" ]; then
         cat "$tmp" > "${entityFile}"
@@ -115,6 +117,9 @@ EOF
               "docker-${myConstants.services.wanderer-search.containerName}.service"
             )
           fi
+          ;;
+        n8n)
+          units=( "docker-${myConstants.services.n8n.containerName}.service" )
           ;;
         scanopy)
           if [ "$action" = "start" ]; then

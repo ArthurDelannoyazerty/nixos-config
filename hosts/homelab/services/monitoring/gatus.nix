@@ -359,12 +359,12 @@ in
           url = "http://127.0.0.1:${toString myConstants.services.vert.port}";
           conditions = [ "[STATUS] == 200" ];
         })
-        (mkEndpoint {
-          name = "n8n";
-          group = "Apps";
-          url = "http://127.0.0.1:${toString myConstants.services.n8n.port}/healthz";
-          conditions = [ "[STATUS] == 200" ];
-        })
+        # (mkEndpoint {
+        #   name = "n8n";
+        #   group = "Apps";
+        #   url = "http://127.0.0.1:${toString myConstants.services.n8n.port}/healthz";
+        #   conditions = [ "[STATUS] == 200" ];
+        # })
         # (mkEndpoint {
         #   name = "LiteLLM";
         #   group = "Apps";
@@ -504,7 +504,7 @@ in
         (mkCaddy { name = "Vikunja";             subdomain = myConstants.services.vikunja.subdomain;             path = "/api/v1/info"; auth = false; conditions = [ "[STATUS] == 200" ]; })
         (mkCaddy { name = "Stirling PDF";        subdomain = myConstants.services.stirling-pdf.subdomain; })
         (mkCaddy { name = "VERT";                subdomain = myConstants.services.vert.subdomain; })
-        (mkCaddy { name = "n8n";                 subdomain = myConstants.services.n8n.subdomain; })
+        # (mkCaddy { name = "n8n";                 subdomain = myConstants.services.n8n.subdomain; })
         (mkCaddy { name = "Marimo";              subdomain = myConstants.services.marimo.subdomain; })
         (mkCaddy { name = "Marimo Apps";         subdomain = myConstants.services.marimo-apps.subdomain; })
         (mkCaddy { name = "Marimo Public";       subdomain = myConstants.services.marimo-public.subdomain;       auth = false; conditions = [ "[STATUS] == 200" ]; })
@@ -546,7 +546,7 @@ in
         (mkExternalZT { name = "Vikunja";             subdomain = myConstants.services.vikunja.subdomain;             path = "/api/v1/info"; auth = false; })
         (mkExternalZT { name = "Stirling PDF";        subdomain = myConstants.services.stirling-pdf.subdomain; })
         (mkExternalZT { name = "VERT";                subdomain = myConstants.services.vert.subdomain; })
-        (mkExternalZT { name = "n8n";                 subdomain = myConstants.services.n8n.subdomain; })
+        # (mkExternalZT { name = "n8n";                 subdomain = myConstants.services.n8n.subdomain; })
         (mkExternalZT { name = "Marimo";              subdomain = myConstants.services.marimo.subdomain; })
         (mkExternalZT { name = "Marimo Apps";         subdomain = myConstants.services.marimo-apps.subdomain; })
         # Switch to mkExternalZT if marimo-public is also gated by your wildcard * Access app
@@ -565,7 +565,7 @@ in
         # =====================================================================
         # INVERSE / SECURITY CANARIES (green when blocked or unreachable)
         # =====================================================================
-        (mkClosedPort { name = "n8n";       port = myConstants.services.n8n.port; })
+        # (mkClosedPort { name = "n8n";       port = myConstants.services.n8n.port; })
         (mkClosedPort { name = "Forgejo";   port = myConstants.services.forgejo.port; })
         (mkClosedPort { name = "Authentik"; port = myConstants.services.authentik.port; })
         (mkClosedPort { name = "Navidrome"; port = myConstants.services.navidrome.port; })
