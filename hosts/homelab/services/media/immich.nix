@@ -68,6 +68,7 @@ in
     # The Cache
     ${myConstants.services.immich-redis.containerName} = {
       image = "docker.io/valkey/valkey:${myConstants.services.immich-redis.version}";
+      volumes = [ "${myConstants.paths.servicesSSD}/immich/redis:/data" ];
       extraOptions = [
         "--memory=256m"
         "--memory-reservation=64m"
@@ -100,6 +101,7 @@ in
     "d ${myConstants.paths.services4TB}/immich/photos 0777 root root -"
     "d ${myConstants.paths.servicesSSD}/immich/model-cache 0777 root root -"
     "d ${myConstants.paths.servicesSSD}/immich/cache 0755 root root -"
+    "d ${myConstants.paths.servicesSSD}/immich/redis 0755 root root -"
   ];
 
 

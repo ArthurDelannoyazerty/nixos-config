@@ -208,17 +208,20 @@ in
 
       cd "$repo"
 
-      ${pkgs.git}/bin/git config user.name "marimo-bot"
-      ${pkgs.git}/bin/git config user.email "marimo@homelab"
-
       ${pkgs.git}/bin/git add --all
       if ! ${pkgs.git}/bin/git diff --cached --quiet; then
-        ${pkgs.git}/bin/git commit -m "marimo autosave $(${pkgs.coreutils}/bin/date -u +%FT%TZ)"
+        ${pkgs.git}/bin/git \
+          -c user.name="marimo-bot" \
+          -c user.email="marimo@homelab" \
+          commit -m "marimo autosave $(${pkgs.coreutils}/bin/date -u +%FT%TZ)"
       fi
 
-      # The homelab is the only notebook writer. Rebase first if the remote changed.
-      ${pkgs.git}/bin/git pull --rebase origin ${gitBranch}
-      ${pkgs.git}/bin/git push origin HEAD:${gitBranch}
+      # The homelab is the only notebook writer. Only sync with origin when commits are ahead.
+      ahead="$(${pkgs.git}/bin/git rev-list --count "origin/${gitBranch}..HEAD" 2>/dev/null || echo 1)"
+      if [ "$ahead" -gt 0 ]; then
+        ${pkgs.git}/bin/git pull --rebase origin ${gitBranch}
+        ${pkgs.git}/bin/git push origin HEAD:${gitBranch}
+      fi
 
       push_gatus true
     '';
@@ -229,7 +232,7 @@ in
     wantedBy = [ "timers.target" ];
     timerConfig = {
       OnBootSec = "10m";
-      OnUnitInactiveSec = "5m";
+      OnUnitInactiveSec = "15m";
       Persistent = true;
       Unit = "marimo-git-sync.service";
     };

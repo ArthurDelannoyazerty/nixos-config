@@ -306,6 +306,7 @@ in
           name = "Byparr";
           group = "Downloads";
           url = "http://172.17.0.1:${toString myConstants.services.byparr.port}/health";
+          interval = "5m";
           conditions = [ "[STATUS] < 500" ];
         })
         (mkEndpoint {
