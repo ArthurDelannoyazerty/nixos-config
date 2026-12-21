@@ -92,7 +92,7 @@ let
                 refreshInterval: 10000 
                 type: immich
                 url: ${internalHost}:${toString myConstants.services.immich.port}
-                key: 1CcVvq9WjwqL1gL9j5O3qpbRI0nUCeNOscfAMK6HaYI
+                key: "{{HOMEPAGE_VAR_IMMICH_KEY}}"
                 version: 2
         - FileBrowser Quantum:
             icon: filebrowser-quantum.svg
@@ -180,7 +180,7 @@ let
               refreshInterval: 10000 
               type: authentik
               url: https://${myConstants.services.authentik.subdomain}.${myConstants.publicDomain}
-              key: ygODP16x2dZlpJGKpM2UB34nylQYBVHdnXsoXofrY3OWp8LzQl05ZDIYMwQk
+              key: "{{HOMEPAGE_VAR_AUTHENTIK_KEY}}"
               version: 2
         - Log Out:
             icon: mdi-logout
@@ -489,7 +489,7 @@ let
     '';
 
 
-# 6. CUSTOM JS (The Joke Advertisement & Resilient Borgmatic Check)
+  # 6. CUSTOM JS (The Joke Advertisement & Resilient Borgmatic Check)
   customJs = pkgs.writeText "custom.js" ''
     console.log("--- HOMEPAGE CUSTOM JS LOADED SUCCESSFULLY ---");
 
@@ -687,7 +687,7 @@ let
     });
   '';
 
-# 7. CUSTOM CSS (Borgmatic Warning Background)
+  # 7. CUSTOM CSS (Borgmatic Warning Background)
   customCss = pkgs.writeText "custom.css" ''
     /* Main card container alert styling */
     .card-danger-bg {
@@ -745,6 +745,38 @@ let
 
 in
 {
+  sops.secrets = {
+    "homepage/immich_key" = { };
+    "homepage/authentik_key" = { };
+    "homepage/sonarr_key" = { };
+    "homepage/jellyfin_key" = { };
+    "homepage/seerr_key" = { };
+    "homepage/romm_key" = { };
+    "homepage/komga_username" = { };
+    "homepage/komga_password" = { };
+    "homepage/komga_key" = { };
+    "homepage/oidc_client_secret" = { };
+    "homepage/auth_secret" = { };
+  };
+
+  sops.templates."homepage.env" = {
+    restartUnits = [ "docker-${myConstants.services.homepage.containerName}.service" ];
+    content = ''
+      HOMEPAGE_VAR_IMMICH_KEY=${config.sops.placeholder."homepage/immich_key"}
+      HOMEPAGE_VAR_AUTHENTIK_KEY=${config.sops.placeholder."homepage/authentik_key"}
+      HOMEPAGE_VAR_SONARR_KEY=${config.sops.placeholder."homepage/sonarr_key"}
+      HOMEPAGE_VAR_JELLYFIN_KEY=${config.sops.placeholder."homepage/jellyfin_key"}
+      HOMEPAGE_VAR_SEERR_KEY=${config.sops.placeholder."homepage/seerr_key"}
+      HOMEPAGE_VAR_ROMM_KEY=${config.sops.placeholder."homepage/romm_key"}
+      HOMEPAGE_VAR_KOMGA_USERNAME=${config.sops.placeholder."homepage/komga_username"}
+      HOMEPAGE_VAR_KOMGA_PASSWORD=${config.sops.placeholder."homepage/komga_password"}
+      HOMEPAGE_VAR_KOMGA_KEY=${config.sops.placeholder."homepage/komga_key"}
+      HOMEPAGE_OIDC_CLIENT_SECRET=${config.sops.placeholder."homepage/oidc_client_secret"}
+      HOMEPAGE_AUTH_SECRET=${config.sops.placeholder."homepage/auth_secret"}
+    '';
+  };
+
+
   virtualisation.oci-containers.containers.${myConstants.services.homepage.containerName} = {
     image = "ghcr.io/gethomepage/homepage:${myConstants.services.homepage.version}";
     ports = [ (myConstants.bindLocal myConstants.services.homepage.port) ];
@@ -763,7 +795,7 @@ in
     };
 
     environmentFiles = [
-      "/var/lib/homepage/secrets.env"
+      config.sops.templates."homepage.env".path
     ];
 
     volumes = [
@@ -772,7 +804,7 @@ in
       "${widgetsYaml}:/app/config/widgets.yaml"
       "${dockerYaml}:/app/config/docker.yaml"
       "${bookmarksYaml}:/app/config/bookmarks.yaml" 
-    "${wandererIcon}:/app/public/icons/wanderer.svg"
+      "${wandererIcon}:/app/public/icons/wanderer.svg"
 
       # Custom JS 
       "${customJs}:/app/config/custom.js"

@@ -1,6 +1,13 @@
 { config, pkgs, myConstants, ... }:
 
 {
+  sops.secrets."grafana/secret_key" = {
+    owner = "grafana";
+    group = "grafana";
+    mode = "0400";
+    restartUnits = [ "grafana.service" ];
+  };
+
   services.grafana = {
     enable = true;
     
@@ -14,9 +21,8 @@
         root_url = "https://${myConstants.services.grafana.subdomain}.${myConstants.publicDomain}/";
       };
 
-      # TODO
       security = {
-        secret_key = "SW2YcwTIb9zpOOhoPsMm";
+        secret_key = "$__file{${config.sops.secrets."grafana/secret_key".path}}";
       };
 
       # SEAMLESS AUTHENTIK SSO

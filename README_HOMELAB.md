@@ -940,11 +940,137 @@ nh os switch
 Edit `hosts/homelab/secrets.yaml`, save, commit, and run `nh os switch` (`restartUnits` automatically restarts any service whose secret changed):
 
 ```bash
-SOPS_AGE_KEY="$(sudo nix run nixpkgs#ssh-to-age -- -private-key -i /etc/ssh/ssh_host_ed25519_key)" \
-  nix run nixpkgs#sops -- hosts/homelab/secrets.yaml
+SOPS_AGE_KEY="$(sudo nix run nixpkgs#ssh-to-age -- -private-key -i /etc/ssh/ssh_host_ed25519_key)" nix run nixpkgs#sops -- hosts/homelab/secrets.yaml
 ```
 
 *(Never run `sudo sops ...` directly — it changes file ownership in the Git repo to `root:root`.)*
+
+---
+
+## Migrating services to `sops-nix` (Patterns & Daily Reference)
+
+First add the secret values into `hosts/homelab/secrets.yaml`:
+
+```bash
+SOPS_AGE_KEY="$(sudo nix run nixpkgs#ssh-to-age -- -private-key -i /etc/ssh/ssh_host_ed25519_key)" nix run nixpkgs#sops -- hosts/homelab/secrets.yaml
+```
+
+Then pick the pattern that matches how the service reads its secrets.
+
+---
+
+### Pattern 1 — Single-value file (e.g. `grafana.nix`, `lldap.nix`, `borgmatic.nix`)
+Use when a service expects **one secret per file** (via `*_file` or `$__file{...}`).
+
+- Set `owner` / `group` if the service runs as a **non-root user** and reads the file itself.
+- Set `restartUnits` so `nh os switch` restarts the service when the value changes (since the `/run/secrets/...` path string stays identical).
+
+**Example (`hosts/homelab/services/monitoring/grafana.nix`):**
+
+```nix
+{ config, pkgs, myConstants, ... }:
+
+{
+  sops.secrets."grafana/secret_key" = {
+    owner = "grafana";
+    group = "grafana";
+    mode = "0400";
+    restartUnits = [ "grafana.service" ];
+  };
+
+  services.grafana = {
+    enable = true;
+
+    settings = {
+      # ...
+      security = {
+        secret_key = "$__file{${config.sops.secrets."grafana/secret_key".path}}";
+      };
+      # ...
+    };
+  };
+}
+```
+
+At runtime, `config.sops.secrets."grafana/secret_key".path` resolves to `/run/secrets/grafana/secret_key` (in RAM).
+
+---
+
+### Pattern 2 — Multi-key `.env` file (Docker `environmentFiles` / systemd `EnvironmentFile`)
+Use for `homepage.nix`, `gatus.nix`, `immich.nix`, `authentik.nix`, `romm.nix`, `recyclarr.nix`, `whats-up-docker.nix`, `forgejo.nix`, `quartz.nix`, etc.
+
+- Every `config.sops.placeholder."..."` must also be declared under `sops.secrets`.
+- `sops.templates."<name>.env"` renders the `.env` file into RAM (`/run/secrets-rendered/<name>.env`).
+- Default `0400 root:root` works because Docker and systemd (`root`) read `EnvironmentFile=` before starting the container or dropping privileges.
+- Always set `restartUnits` (for Docker containers: `"docker-${myConstants.services.<svc>.containerName}.service"`).
+
+**Example (`hosts/homelab/services/random/homepage.nix`):**
+
+```nix
+  sops.secrets = {
+    "homepage/immich_key" = { };
+    "homepage/authentik_key" = { };
+    "homepage/sonarr_key" = { };
+    "homepage/jellyfin_key" = { };
+    "homepage/seerr_key" = { };
+    "homepage/romm_key" = { };
+    "homepage/komga_username" = { };
+    "homepage/komga_password" = { };
+    "homepage/komga_key" = { };
+    "homepage/oidc_client_secret" = { };
+    "homepage/auth_secret" = { };
+  };
+
+  sops.templates."homepage.env" = {
+    restartUnits = [ "docker-${myConstants.services.homepage.containerName}.service" ];
+    content = ''
+      HOMEPAGE_VAR_IMMICH_KEY=${config.sops.placeholder."homepage/immich_key"}
+      HOMEPAGE_VAR_AUTHENTIK_KEY=${config.sops.placeholder."homepage/authentik_key"}
+      HOMEPAGE_VAR_SONARR_KEY=${config.sops.placeholder."homepage/sonarr_key"}
+      HOMEPAGE_VAR_JELLYFIN_KEY=${config.sops.placeholder."homepage/jellyfin_key"}
+      HOMEPAGE_VAR_SEERR_KEY=${config.sops.placeholder."homepage/seerr_key"}
+      HOMEPAGE_VAR_ROMM_KEY=${config.sops.placeholder."homepage/romm_key"}
+      HOMEPAGE_VAR_KOMGA_USERNAME=${config.sops.placeholder."homepage/komga_username"}
+      HOMEPAGE_VAR_KOMGA_PASSWORD=${config.sops.placeholder."homepage/komga_password"}
+      HOMEPAGE_VAR_KOMGA_KEY=${config.sops.placeholder."homepage/komga_key"}
+      HOMEPAGE_OIDC_CLIENT_SECRET=${config.sops.placeholder."homepage/oidc_client_secret"}
+      HOMEPAGE_AUTH_SECRET=${config.sops.placeholder."homepage/auth_secret"}
+    '';
+  };
+```
+
+Then replace the container's `environmentFiles`:
+
+```nix
+    environmentFiles = [
+      config.sops.templates."homepage.env".path
+    ];
+```
+
+*(Never pass unrelated secrets into a template used by a non-root service like `marimo-git-sync` — give it its own tiny template containing only the token it needs.)*
+
+---
+
+### Pattern 3 — Standalone blob/JSON file (e.g. `cloudflared` `cert.json`)
+Encrypt the whole file separately (add a matching rule in `.sops.yaml` first), then reference it with `sopsFile` and `format`:
+
+```nix
+  sops.secrets."cloudflared-cert" = {
+    sopsFile = ./cloudflared-cert.json;
+    format = "binary"; # or "json"
+    restartUnits = [ "cloudflared-tunnel-<id>.service" ];
+  };
+```
+
+Pass `config.sops.secrets."cloudflared-cert".path` to the service's `credentialsFile`.
+
+---
+
+### Daily checklist when migrating any service later
+1. Add the new key(s) to `hosts/homelab/secrets.yaml` using `SOPS_AGE_KEY=... sops hosts/homelab/secrets.yaml`.
+2. Add `sops.secrets` (and `sops.templates` for `.env` files) with `restartUnits` inside the service's `.nix` file.
+3. Replace the old `/var/lib/services/...` path or hardcoded value with `config.sops.secrets.<name>.path` or `config.sops.templates."<name>.env".path`.
+4. Ensure new files are tracked (`git add`), run `nh os switch`, verify the service works, then delete the old plaintext file.
 
 ---
 
