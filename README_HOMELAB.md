@@ -829,6 +829,129 @@ sudo chmod 700 /var/lib/services/gatus
 echo "GATUS_BORGMATIC_TOKEN=$(openssl rand -hex 32)" | sudo tee /var/lib/services/gatus/secrets.env > /dev/null
 sudo chmod 600 /var/lib/services/gatus/secrets.env
 ```
+# SOPS Setup
+
+## Keys explained
+
+- **Admin Public Key** (`age1...` in `.sops.yaml`)
+    - Used every time you save `secrets.yaml` to lock a spare copy of the secrets so your Bitwarden backup can unlock them later.
+    - Safe to commit in the public Git repo.
+- **Admin Private Key** (`AGE-SECRET-KEY-1...` in Bitwarden)
+    - Only used in an emergency if `nixos-homelab`'s SSD dies (since the SSD holds `/etc/ssh/ssh_host_ed25519_key`, which is not in Git or Borgmatic) or when adding a second server later.
+    - Never commit to Git.
+- **Server Public Key** (`age1...` from `ssh-to-age` in `.sops.yaml`)
+    - Used every time you save `secrets.yaml` to lock a copy of the secrets specifically for `nixos-homelab`.
+    - Safe to commit in the public Git repo.
+- **Server Private Key** (`/etc/ssh/ssh_host_ed25519_key` on `nixos-homelab`)
+    - The server's private SSH host key, generated automatically when `sshd` first starts after enabling OpenSSH.
+    - Unlike user SSH keys (`~/.ssh/id_ed25519`) that prove who you are to a server, a host key proves what the server is to connecting clients.
+    - Used automatically on every boot / `nh os switch` by `sops-nix` to decrypt secrets into RAM (`/run/secrets/`), and used via `sudo` whenever you edit `secrets.yaml` directly on the homelab.
+
+---
+
+## Initial setup
+
+### 1 - Generate admin keypair
+Run this once (on your PC or temporarily on `nixos-homelab`):
+
+```bash
+mkdir -p ~/.config/sops/age
+chmod 700 ~/.config/sops/age
+nix shell nixpkgs#age -c age-keygen -o ~/.config/sops/age/keys.txt
+chmod 600 ~/.config/sops/age/keys.txt
+cat ~/.config/sops/age/keys.txt
+```
+
+1. Copy the `AGE-SECRET-KEY-1...` line into **Bitwarden** (Secure Note) right now
+2. Copy the `# public key: age1...` line (this is your **admin public key**) 
+3. Once verified (after Step 4), you can safely delete `~/.config/sops/age/keys.txt` from disk if you only edit on `nixos-homelab`. **Never delete it from Bitwarden.** 
+
+### 2 - Get the server public key
+On **`nixos-homelab`**, confirm the SSH host key exists and convert its public key to `age`:
+
+```bash
+ls -la /etc/ssh/ssh_host_ed25519_key.pub
+cat /etc/ssh/ssh_host_ed25519_key.pub | nix run nixpkgs#ssh-to-age
+```
+
+The output `age1...` is your **homelab public key** 
+
+### 3 - Configure `.sops.yaml`
+Create `.sops.yaml` at the repo root (`~/nixos-config/.sops.yaml`):
+
+```yaml
+keys:
+  - &admin age1YOUR_ADMIN_PUBLIC_KEY_HERE
+  - &homelab age1YOUR_HOMELAB_PUBLIC_KEY_HERE
+
+creation_rules:
+  - path_regex: hosts/homelab/secrets\.ya?ml$
+    key_groups:
+      - age:
+          - *admin
+          - *homelab
+```
+
+### 4 - Create the encrypted `hosts/homelab/secrets.yaml`
+On **`nixos-homelab`** (from `~/nixos-config`), run `sops` as your normal user while feeding it the server's private key via `sudo` (this keeps `secrets.yaml` owned by `arthur`, not `root`, and requires no `keys.txt` on the server):
+
+```bash
+SOPS_AGE_KEY="$(sudo nix run nixpkgs#ssh-to-age -- -private-key -i /etc/ssh/ssh_host_ed25519_key)" nix run nixpkgs#sops -- hosts/homelab/secrets.yaml
+```
+
+Replace the template content with your actual keys (quote values containing `=`, `/`, or `+`, and watch for accidental spaces), save, and quit:
+
+```yaml
+grafana:
+  secret_key: "<new_random_hex>"
+homepage:
+  immich_key: "<new_immich_key>"
+  authentik_key: "<new_authentik_token>"
+  sonarr_key: "<HOMEPAGE_VAR_SONARR_KEY>"
+  jellyfin_key: "<HOMEPAGE_VAR_JELLYFIN_KEY>"
+  seerr_key: "<HOMEPAGE_VAR_SEERR_KEY>"
+  romm_key: "<HOMEPAGE_VAR_ROMM_KEY>"
+  komga_username: "<HOMEPAGE_VAR_KOMGA_USERNAME>"
+  komga_password: "<HOMEPAGE_VAR_KOMGA_PASSWORD>"
+  komga_key: "<HOMEPAGE_VAR_KOMGA_KEY>"
+  oidc_client_secret: "<HOMEPAGE_OIDC_CLIENT_SECRET>"
+  auth_secret: "<HOMEPAGE_AUTH_SECRET>"
+```
+
+SOPS encrypts all values in place when you save and exit.
+
+### 5 - Verify before switching
+```bash
+# Confirm values are encrypted (only ciphertext + sops metadata visible)
+cat hosts/homelab/secrets.yaml
+
+# Confirm BOTH recipients (*admin and *homelab) are listed so Bitwarden recovery works
+grep 'recipient:' hosts/homelab/secrets.yaml
+
+# Stage files (Nix flakes ignore untracked files)
+# git add .sops.yaml hosts/homelab/secrets.yaml
+
+nh os switch
+```
+
+---
+
+## Daily editing (on `nixos-homelab`)
+Edit `hosts/homelab/secrets.yaml`, save, commit, and run `nh os switch` (`restartUnits` automatically restarts any service whose secret changed):
+
+```bash
+SOPS_AGE_KEY="$(sudo nix run nixpkgs#ssh-to-age -- -private-key -i /etc/ssh/ssh_host_ed25519_key)" \
+  nix run nixpkgs#sops -- hosts/homelab/secrets.yaml
+```
+
+*(Never run `sudo sops ...` directly — it changes file ownership in the Git repo to `root:root`.)*
+
+---
+
+## Recovery / Adding a new server
+- **SSD dies:** Reinstall NixOS → get the new server public key (Step 2) → update `*homelab` in `.sops.yaml` → restore `AGE-SECRET-KEY-1...` from Bitwarden into `SOPS_AGE_KEY` and run `nix run nixpkgs#sops -- updatekeys hosts/homelab/secrets.yaml` → `nh os switch`.
+- **Add a second server:** Add its `age1...` public key to `.sops.yaml` → run `sops updatekeys` using the Bitwarden admin key.
+
 
 
 # To add other services

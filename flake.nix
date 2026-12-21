@@ -10,6 +10,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nix-flatpak.url = "github:gmodena/nix-flatpak";
     grub2-themes.url = "github:vinceliuice/grub2-themes";
 
@@ -134,6 +139,7 @@
             myConstants = import ./hosts/homelab/constants.nix;
           };
           modules = [
+            inputs.sops-nix.nixosModules.sops
             ./hosts/homelab/configuration.nix
             overlaysModule
             lixModule

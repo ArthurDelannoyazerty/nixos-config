@@ -1,0 +1,10 @@
+keys:
+  - &admin age1wa595kp3luhnd4evqkfthtceg2mfam94gqxnvwkp99ccg57eu5psww24ed
+  - &homelab age12r8wauhvlrxgjm5pwqfu7t7ud5s89vf7yp8vjz25hgec5spffqhsph533w
+
+creation_rules:
+  - path_regex: hosts/homelab/secrets\.ya?ml$
+    key_groups:
+      - age:
+          - *admin
+          - *homelab
